@@ -909,6 +909,7 @@ $('form').addEventListener('submit',e=>{
   const w={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),c:selCountry,n:name,txt:txt,ts:Date.now()};
   store.set(KEY_CLS,name);
   wishes.push(w); saveWishes(); currentWishId=w.id;
+  if(API){ outbox.push(w.id); saveOutbox(); }
   $('wishText').value=''; updateCounter(); setStatus(T('sent'),false);
   pendingLight=w.id; renderMarkers(); renderAmbient(); renderChips(); renderList(); renderWishLights();
   closeComposer(); toast(T('sent')); sfx.send(); playWish(w,{pendingId:w.id,seed:w.id});
@@ -937,7 +938,7 @@ $('clearBtn').addEventListener('click',()=>{
   const b=$('clearBtn');
   if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent=T('clearAsk'); clearTimeout(clearTimer); clearTimer=setTimeout(()=>{ b.classList.remove('armed'); b.textContent=T('clear'); },4000); return; }
   clearTimeout(clearTimer); b.classList.remove('armed'); b.textContent=T('clear');
-  wishes=[]; saveWishes(); currentWishId=null; pendingLight=null; playToken++; gRoutes.replaceChildren(); renderAll();
+  wishes=[]; saveWishes(); outbox=[]; saveOutbox(); currentWishId=null; pendingLight=null; playToken++; gRoutes.replaceChildren(); renderAll();
 });
 function starActivate(){
   if(curDay()>=20){ celebrate(); } else { sfx.tap(); toast(T('starHint',{n:daysLeft()})); }
@@ -952,10 +953,15 @@ setInterval(()=>{ if(!preview.on){ renderCountdown(); renderAmbient(); renderSta
 const SHARED_URL = 'https://script.google.com/macros/s/AKfycbwDJpstq_x6MGBiT7fsE6Xbf7J5e2tkebCtbq7q8JUDch6ebjjUEyu5366obooOOC2BNQ/exec';
 const API = ((new URLSearchParams(location.search)).get('api') || SHARED_URL || '').trim();
 let syncFirst=true, syncTimer=null, syncOk=null;
-function renderSync(){ const el=$('syncState'); if(!el) return; el.textContent=!API?'':(syncOk===false?T('syncOff'):(syncOk?T('syncOn'):T('syncWait'))); }
+/* Outbox: a wish stays here until it shows up in the shared sheet. */
+const KEY_OUT='christmasHarmony.outbox', KEY_REC='christmasHarmony.recovered';
+let outbox=(function(){ try{ const a=JSON.parse(store.get(KEY_OUT,'[]')); return Array.isArray(a)?a:[]; }catch(e){ return []; } })();
+function saveOutbox(){ store.set(KEY_OUT,JSON.stringify(outbox)); renderSync(); }
+function renderSync(){ const el=$('syncState'); if(!el) return; el.textContent=!API?'':((syncOk===false?T('syncOff'):(syncOk?T('syncOn'):T('syncWait')))+(outbox.length?' ⏳ '+outbox.length:'')); }
+function flushOutbox(){ outbox.forEach(id=>{ const w=wishes.find(x=>x.id===id); if(w) pushWish(w); }); }
 function setSync(ok){ syncOk=ok; renderSync(); }
 async function apiCall(params){
-  const u=API+(API.indexOf('?')>=0?'&':'?')+new URLSearchParams(params).toString();
+  const u=API+(API.indexOf('?')>=0?'&':'?')+new URLSearchParams(Object.assign({t:Date.now()},params)).toString();
   const r=await fetch(u,{method:'GET',redirect:'follow'});
   if(!r.ok) throw new Error('http '+r.status);
   return r.json();
@@ -965,6 +971,13 @@ async function pullWishes(){
   try{
     const d=await apiCall({action:'list'});
     if(!d||!d.ok||!Array.isArray(d.wishes)) throw new Error('bad reply');
+    const onServer=new Set(d.wishes.map(r=>String(r.id)));
+    /* once: queue wishes written on this device after 10 December that never reached the sheet */
+    if(store.get(KEY_REC,'')!=='1'){
+      wishes.forEach(w=>{ if(w.ts>1796888177966&&!onServer.has(w.id)&&outbox.indexOf(w.id)<0) outbox.push(w.id); });
+      store.set(KEY_REC,'1');
+    }
+    outbox=outbox.filter(id=>!onServer.has(id)); saveOutbox();
     const have=new Set(wishes.map(w=>w.id)), added=[];
     d.wishes.forEach(r=>{
       const txt=String(r.txt||'').slice(0,140), id=String(r.id||'');
@@ -981,11 +994,17 @@ async function pullWishes(){
       else { currentWishId=last.id; pendingLight=last.id; renderMarkers(); renderAmbient(); renderChips(); renderList(); renderWishLights(); sfx.send(); playWish(last,{pendingId:last.id,seed:last.id}); }
     }
   }catch(e){ setSync(false); }
+  flushOutbox();
   syncFirst=false;
 }
 function pushWish(w){
   if(!API) return Promise.resolve(null);
-  return apiCall({action:'add2',id:w.id,c:w.c,n:w.n,ts:w.ts,txt:w.txt}).then(d=>{ setSync(!!(d&&d.ok&&d.v===2)); return d; }).catch(()=>{ setSync(false); return null; });
+  return apiCall({action:'add2',id:w.id,c:w.c,n:w.n,ts:w.ts,txt:w.txt}).then(d=>{ setSync(!!(d&&d.ok&&d.v===2)); return d; }).catch(()=>{
+    setSync(false);
+    /* the reply could not be read: send again without asking for a reply */
+    const u=API+(API.indexOf('?')>=0?'&':'?')+new URLSearchParams({action:'add2',id:w.id,c:w.c,n:w.n,ts:w.ts,txt:w.txt,t:Date.now()}).toString();
+    return fetch(u,{mode:'no-cors',credentials:'omit',cache:'no-store'}).then(()=>null,()=>null);
+  });
 }
 function startSync(){
   pullWishes(); clearInterval(syncTimer); syncTimer=setInterval(pullWishes,20000);
