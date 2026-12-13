@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knock Three Times – The Magic Doors</title>
+<style>
+:root{--gold:#ffc94d;--gold-soft:#ffe4a0;--text:#eaf0ff;--muted:#a3b3de;--line:rgba(139,166,240,.28);--panel:rgba(13,25,64,.82);
+ --font:"Trebuchet MS","Segoe UI","Helvetica Neue",system-ui,sans-serif;--serif:Georgia,"Palatino Linotype","Times New Roman",serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;color:var(--text);font-family:var(--font);line-height:1.45;
+ background:radial-gradient(ellipse 80% 40% at 50% -5%,#1a3585 0%,transparent 60%),linear-gradient(#050b22,#0a1538 55%,#050b22);background-attachment:fixed;
+ padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,input{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:720px;margin:0 auto;padding:10px 14px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pill{min-height:38px;padding:3px 12px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-weight:700;font-size:.85rem;text-decoration:none;color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.pill:hover{border-color:var(--gold-soft)}
+.pill[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2a1a00}
+h1{font-family:var(--serif);font-size:clamp(1.7rem,6.5vw,2.6rem);line-height:1.1;margin:10px 0 4px;text-align:center;color:var(--gold);text-shadow:0 0 20px rgba(255,190,60,.6)}
+.sub{margin:0 auto 10px;text-align:center;color:#c9d6ff;max-width:34em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.btn{min-height:46px;padding:8px 18px;border:0;border-radius:14px;cursor:pointer;font-weight:800;font-size:1rem;color:#2a1a00;background:linear-gradient(#ffd96b,#ffb02e);box-shadow:0 0 18px rgba(255,185,60,.4)}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--text);box-shadow:none;border:1.5px solid var(--line);font-weight:700}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(2,6,22,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.modal[hidden]{display:none}
+.card{width:100%;max-width:520px;background:#0b1740;border:1.5px solid var(--gold);border-radius:22px;padding:20px 20px 18px;box-shadow:0 0 40px rgba(255,185,60,.3);max-height:92dvh;overflow:auto}
+.lab{display:block;font-weight:700;margin:10px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.txt{width:100%;min-height:46px;font-size:1.05rem;color:var(--text);background:rgba(2,8,28,.7);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;background:#fff3c8;color:#2a1a00;font-weight:700;padding:10px 18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:all .35s;width:max-content;max-width:88vw;text-align:center;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.small{color:var(--muted);font-size:.9rem}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 80px 120px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 150px 60px,#dfe9ff 50%,transparent 51%),radial-gradient(2px 2px at 210px 170px,#fff 50%,transparent 51%);background-size:240px 200px;opacity:.5;animation:snow 14s linear infinite;z-index:0}
+@keyframes snow{to{background-position:60px 200px}}
+.app{position:relative;z-index:1}
+.village{display:grid;gap:16px;margin:12px 0}
+.house{position:relative;border-radius:20px;border:2px solid var(--line);background:linear-gradient(#10245e,#0a1640);padding:12px 10px 14px}
+.house h2{margin:0 0 8px;font-family:var(--serif);font-size:1.25rem;color:var(--gold-soft);text-align:center}
+.wins{display:flex;justify-content:center;gap:16px;margin-bottom:8px}
+.winl{width:34px;height:34px;border-radius:8px 8px 4px 4px;border:2px solid #5a6fae;background:#0a1236;transition:all .6s}
+.winl.lit{background:radial-gradient(circle,#fff6c7,#ffc94d);border-color:#ffe4a0;box-shadow:0 0 18px rgba(255,201,77,.9)}
+.doors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.door{border:0;background:none;cursor:pointer;padding:2px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text)}
+.door .dsvg{width:100%;max-width:92px;height:auto;overflow:visible}
+.door .lbl{font-size:.82rem;font-weight:700;text-align:center;line-height:1.15}
+.door .hint{font-size:.7rem;color:var(--muted)}
+.door .leaf{transform-box:fill-box;transform-origin:left center;transition:transform .7s}
+.door.open .leaf{transform:scaleX(.12)}
+.door .inside{fill:#1b1240}
+.door.open .inside,.door.done .inside{fill:#ffd78a}
+.door.done .leaf{transform:scaleX(.12)}
+.door.shake .dsvg{animation:shk .35s}
+@keyframes shk{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.door .tick{display:none}
+.door.done .tick{display:block}
+.knocks{display:flex;gap:4px;height:10px}
+.knocks i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}
+.knocks i.on{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.prog{text-align:center;font-weight:700;color:var(--gold-soft);margin:4px 0}
+.hero{margin:8px 0;text-align:center}
+
+/* activities */
+.card.wide{max-width:680px}
+.top2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.top2 h2{margin:0;font-family:var(--serif);color:var(--gold);font-size:1.4rem}
+.x{min-width:42px;min-height:42px;border-radius:12px;border:1.5px solid var(--line);background:rgba(255,255,255,.07);cursor:pointer;font-size:1.1rem}
+.find{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 8px}
+.chip2{display:flex;align-items:center;gap:6px;padding:3px 10px;font-size:.82rem;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);font-weight:700;font-size:.9rem}
+.chip2 span{line-height:1.1}
+.chip2.got{background:#164d2b;border-color:#6fe39b}
+.chip2 svg{width:22px;height:22px}
+.scene{width:100%;height:auto;border-radius:16px;border:1.5px solid var(--line);display:block;touch-action:manipulation}
+.hot{cursor:pointer}
+.hot:hover .ring{stroke:rgba(255,228,160,.6)}
+.ring{fill:transparent;stroke:transparent;stroke-width:3}
+.found .ring{stroke:#6fe39b;stroke-width:4;fill:rgba(111,227,155,.18)}
+.msg{min-height:2.6em;margin:8px 0 0;font-weight:700;color:var(--gold-soft)}
+.bells{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.bell{aspect-ratio:1/1;border-radius:50%;border:3px solid rgba(255,255,255,.4);cursor:pointer;font-size:2rem;transition:transform .12s,box-shadow .12s}
+.bell.lit{transform:scale(1.12);box-shadow:0 0 28px 6px currentColor;border-color:#fff}
+.bell:disabled{opacity:.55;cursor:default}
+.stick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.stick button{min-width:50px;min-height:50px;font-size:1.7rem;border-radius:14px;border:2px solid var(--line);background:rgba(255,255,255,.07);cursor:pointer}
+.stick button.sel{border-color:var(--gold);background:rgba(255,201,77,.25);box-shadow:0 0 12px rgba(255,201,77,.6)}
+.big-win{text-align:center;padding:14px;margin:12px 0;border:2px solid var(--gold);border-radius:18px;background:rgba(255,201,77,.12);font-family:var(--serif);font-size:1.3rem;color:var(--gold)}
+.starburst{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.starburst span{position:absolute;font-size:1.6rem;animation:fall 3.2s linear forwards}
+@keyframes fall{from{transform:translateY(-10vh) rotate(0);opacity:1}to{transform:translateY(110vh) rotate(360deg);opacity:.9}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="i-triangle" viewBox="0 0 100 100"><polygon points="50,14 90,82 10,82" fill="none" stroke="#dfe6f2" stroke-width="9" stroke-linejoin="round"/><line x1="58" y1="58" x2="92" y2="26" stroke="#dfe6f2" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="12" r="5" fill="#dfe6f2"/></symbol>
+ <symbol id="i-stable" viewBox="0 0 100 100"><polygon points="8,48 50,20 92,48" fill="#b5651d"/><rect x="18" y="48" width="64" height="40" fill="#8b5a2b"/><rect x="42" y="62" width="16" height="26" fill="#3b2410"/><polygon points="50,2 54,12 64,12 56,18 59,28 50,22 41,28 44,18 36,12 46,12" fill="#ffd34d"/></symbol>
+ <symbol id="i-panettone" viewBox="0 0 100 100"><path d="M20 80V50Q20 14 50 14Q80 14 80 50V80Z" fill="#d9a441"/><rect x="18" y="68" width="64" height="20" rx="3" fill="#c0392b"/><circle cx="40" cy="38" r="3" fill="#5a2d0c"/><circle cx="58" cy="30" r="3" fill="#5a2d0c"/><circle cx="52" cy="50" r="3" fill="#5a2d0c"/><circle cx="34" cy="55" r="3" fill="#e63946"/></symbol>
+ <symbol id="i-tombola" viewBox="0 0 100 100"><rect x="12" y="18" width="76" height="64" rx="6" fill="#fff"/><path d="M12 39H88M12 60H88M37 18V82M62 18V82" stroke="#355" stroke-width="3"/><circle cx="25" cy="28" r="6" fill="#e63946"/><circle cx="50" cy="49" r="6" fill="#2b6cb0"/><circle cx="75" cy="70" r="6" fill="#2f855a"/><circle cx="75" cy="28" r="6" fill="#ffc94d"/></symbol>
+ <symbol id="i-sorcova" viewBox="0 0 100 100"><line x1="50" y1="96" x2="50" y2="46" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="32" r="11" fill="#ff8fb1"/><circle cx="33" cy="42" r="11" fill="#ffd34d"/><circle cx="67" cy="42" r="11" fill="#fff"/><circle cx="38" cy="22" r="10" fill="#9ad0ff"/><circle cx="62" cy="22" r="10" fill="#ff8fb1"/><circle cx="50" cy="32" r="4" fill="#ffd34d"/></symbol>
+ <symbol id="i-steaua" viewBox="0 0 100 100"><line x1="50" y1="98" x2="50" y2="62" stroke="#8b5a2b" stroke-width="6" stroke-linecap="round"/><polygon points="50,4 60,34 92,34 66,52 76,84 50,64 24,84 34,52 8,34 40,34" fill="#ffd34d" stroke="#e6a817" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="44" r="8" fill="#e63946"/></symbol>
+</defs></svg>
+<div class="app">
+  <header class="bar">
+    <a class="pill" href="index.html">← Games</a>
+    <span class="row"><button class="pill" id="whoBtn" type="button"></button><button class="pill" id="soundBtn" type="button" aria-pressed="true"></button></span>
+  </header>
+  <h1>Knock Three Times 🚪</h1>
+  <p class="sub">Nine magic doors are waiting in our snowy village. Knock three times on a door and see what is behind it!</p>
+  <div class="prog" id="prog"></div>
+  <div class="village" id="village"></div>
+  <p class="small" style="text-align:center" id="syncState"></p>
+</div>
+<div class="modal" id="actModal" hidden role="dialog" aria-modal="true" aria-labelledby="actTitle"><div class="card wide" id="actCard"></div></div>
+<div class="modal" id="whoModal" hidden role="dialog" aria-modal="true" aria-labelledby="whoTitle">
+  <div class="card">
+    <h2 id="whoTitle" style="margin:0 0 6px;color:var(--gold-soft)">Who are you?</h2>
+    <p class="small" style="margin:0 0 8px">Tell us your country, class and school. Your class name will be shown to the other classes.</p>
+    <span class="lab">Your country</span>
+    <div class="row" id="whoCountries"></div>
+    <label class="lab" for="whoName">Your class and school</label>
+    <input class="txt" id="whoName" maxlength="40" autocomplete="off" placeholder="e.g. 3rd class, Gerakas">
+    <div class="row" style="margin-top:14px"><button class="btn" id="whoSave" type="button">Save</button><button class="btn ghost" id="whoCancel" type="button">Cancel</button></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+/* ---------- shared helpers ---------- */
+const SHARED_URL = 'https://script.google.com/macros/s/AKfycbwDJpstq_x6MGBiT7fsE6Xbf7J5e2tkebCtbq7q8JUDch6ebjjUEyu5366obooOOC2BNQ/exec';
+const API = ((new URLSearchParams(location.search)).get('api') || SHARED_URL || '').trim();
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const COUNTRIES=['gr','it','ro'], CNAME={gr:'Greece',it:'Italy',ro:'Romania'}, FLAG={gr:'🇬🇷',it:'🇮🇹',ro:'🇷🇴'};
+const KEY_CTRY='christmasHarmony.country3', KEY_CLS='christmasHarmony.class3', KEY_SOUND='christmasHarmony.sound';
+let me={c:store.get(KEY_CTRY,''), n:store.get(KEY_CLS,'')};
+if(COUNTRIES.indexOf(me.c)<0) me.c='';
+const normName=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.addEventListener('error',function(e){ var b=$('errBox'); if(!b){ b=document.createElement('div'); b.id='errBox'; b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f2b;color:#fff;padding:8px 12px;border-radius:10px;font:14px sans-serif'; document.body.appendChild(b); } b.textContent='Error: '+(e.message||'')+' ('+(e.lineno||'?')+')'; });
+
+let toastTimer=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2800); }
+
+async function apiCall(params){
+  const u=API+(API.indexOf('?')>=0?'&':'?')+new URLSearchParams(params).toString();
+  const r=await fetch(u,{method:'GET',redirect:'follow'});
+  if(!r.ok) throw new Error('http '+r.status);
+  return r.json();
+}
+
+/* ---------- sound (synthesised bells) ---------- */
+let soundOn=store.get(KEY_SOUND,'1')!=='0', actx=null;
+const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.7,1318.5];
+function bell(freq,when,dur,vol){
+  if(!soundOn) return;
+  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; } }
+  if(actx.state==='suspended') actx.resume();
+  const t=actx.currentTime+(when||0), g=actx.createGain(), o1=actx.createOscillator(), o2=actx.createOscillator(), g2=actx.createGain();
+  o1.type='sine'; o1.frequency.value=freq; o2.type='sine'; o2.frequency.value=freq*2.76; g2.gain.value=.22;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||.1,t+.012); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||1.3));
+  o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(actx.destination);
+  o1.start(t); o2.start(t); o1.stop(t+(dur||1.3)+.05); o2.stop(t+(dur||1.3)+.05);
+}
+const sfx={
+  tap(){ bell(SCALE[5],0,.25,.05); },
+  open(){ [2,4,5].forEach((n,i)=>bell(SCALE[n],i*.08,1,.08)); },
+  good(){ [0,2,4,7].forEach((n,i)=>bell(SCALE[n],i*.09,1.2,.09)); },
+  bad(){ bell(330,0,.5,.06); bell(262,.12,.6,.05); },
+  star(){ [0,2,4,5,7,5,7].forEach((n,i)=>bell(SCALE[n],i*.11,1.8,.1)); [0,2,4].forEach(n=>bell(SCALE[n]/2,.8,2.4,.08)); }
+};
+function renderSoundBtn(){ const b=$('soundBtn'); b.textContent=(soundOn?'🔔':'🔕'); b.setAttribute('aria-pressed',soundOn?'true':'false'); b.setAttribute('aria-label','Sound'); }
+$('soundBtn').addEventListener('click',()=>{ soundOn=!soundOn; store.set(KEY_SOUND,soundOn?'1':'0'); renderSoundBtn(); if(soundOn) sfx.tap(); });
+renderSoundBtn();
+
+/* ---------- who are you? (country + class) ---------- */
+let onMeSaved=null;
+function renderWho(){
+  const b=$('whoBtn');
+  b.textContent = me.c&&me.n ? FLAG[me.c]+' '+me.n+' ✏️' : '👤 Who are you?';
+}
+function openWho(cb){
+  onMeSaved=cb||null;
+  const box=$('whoCountries'); box.replaceChildren();
+  COUNTRIES.forEach(c=>{
+    const b=document.createElement('button'); b.type='button'; b.className='pill'; b.setAttribute('aria-pressed',me.c===c?'true':'false'); b.textContent=FLAG[c]+' '+CNAME[c];
+    b.addEventListener('click',()=>{ me.c=c; sfx.tap(); openWho(onMeSaved); });
+    box.appendChild(b);
+  });
+  $('whoName').value=me.n||''; $('whoModal').hidden=false; setTimeout(()=>{ try{ $('whoName').focus(); }catch(e){} },50);
+}
+function saveWho(){
+  const n=$('whoName').value.trim().replace(/\s+/g,' ').replace(/[<>|]/g,'').slice(0,40);
+  if(!me.c){ toast('Choose your country first.'); return; }
+  if(!n){ toast('Write your class and school first.'); $('whoName').focus(); return; }
+  me.n=n; store.set(KEY_CTRY,me.c); store.set(KEY_CLS,me.n); $('whoModal').hidden=true; renderWho();
+  const cb=onMeSaved; onMeSaved=null; if(cb) cb();
+}
+$('whoBtn').addEventListener('click',()=>openWho(null));
+$('whoSave').addEventListener('click',saveWho);
+$('whoCancel').addEventListener('click',()=>{ $('whoModal').hidden=true; onMeSaved=null; });
+$('whoName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); saveWho(); } });
+function ensureMe(cb){ if(me.c&&me.n){ cb(); } else openWho(cb); }
+
+/* ask for class + school as soon as the page opens */
+setTimeout(function(){ if(!(me.c&&me.n)) openWho(null); },350);
+/* ---------- the nine doors ---------- */
+const HOUSES=[
+ {c:'gr',col:'#2b6cb0',roof:'#1d4e89'},
+ {c:'it',col:'#2f855a',roof:'#276749'},
+ {c:'ro',col:'#c53030',roof:'#9b2c2c'}
+];
+const TYPES=[
+ {t:'find',name:'Find it!',icon:'🔎'},
+ {t:'music',name:'Echo the bells',icon:'🎵'},
+ {t:'deco',name:'Decorate',icon:'🎨'}
+];
+const DOORS=[]; HOUSES.forEach((h,hi)=>TYPES.forEach((ty,ti)=>DOORS.push({id:hi*3+ti+1,c:h.c,type:ty.t,name:ty.name,col:h.col})));
+const MUSIC_NAME={gr:'Kalanta with the triangle',it:'The zampognari',ro:'Colinde'};
+DOORS.forEach(d=>{ if(d.type==='music') d.name=MUSIC_NAME[d.c]; });
+
+const SCENES={
+ gr:{title:'A Greek home at Christmas',bg:['#2a4d8f','#142a5e'],
+  targets:[{k:'triangle',sym:'i-triangle',name:'the triangle',fact:'Many Greek children play a metal triangle when they sing the kalanta on Christmas Eve.'},
+           {k:'boat',e:'⛵',name:'the Christmas boat',fact:'In the past many Greek families, especially on islands, decorated a small boat instead of a tree.'},
+           {k:'cookie',e:'🍪',name:'the kourabiedes',fact:'Kourabiedes are buttery cookies covered with white sugar, like snow.'},
+           {k:'coin',e:'🪙',name:'the vasilopita coin',fact:'A coin is hidden in the vasilopita cake on New Year\u2019s Day. Whoever finds it has luck all year!'}],
+  decoys:['🎄','❄️','🧦','🎁','🕯️','🔔','🧸','🍊']},
+ it:{title:'An Italian room with a presepe',bg:['#2f6b4f','#17382a'],
+  targets:[{k:'stable',sym:'i-stable',name:'the presepe',fact:'The presepe is a little nativity scene: a stable with Mary, Joseph and baby Jesus.'},
+           {k:'pane',sym:'i-panettone',name:'the panettone',fact:'Panettone is a tall soft cake with raisins and candied fruit.'},
+           {k:'broom',e:'🧹',name:'the Befana\u2019s broom',fact:'La Befana flies on a broom and brings sweets on the night of 5 January.'},
+           {k:'tombola',sym:'i-tombola',name:'the tombola card',fact:'Tombola is a family game, a little like bingo.'}],
+  decoys:['🎄','❄️','🧦','🎁','🕯️','🔔','🍬','⭐']},
+ ro:{title:'A snowy Romanian village house',bg:['#8a2c3a','#4a1420'],
+  targets:[{k:'steaua',sym:'i-steaua',name:'the Steaua (star)',fact:'Children carry a decorated star on a pole and sing about the star of Bethlehem.'},
+           {k:'cozonac',e:'🍞',name:'the cozonac',fact:'Cozonac is a sweet bread filled with nuts and cocoa.'},
+           {k:'sorcova',sym:'i-sorcova',name:'the sorcova',fact:'On New Year\u2019s morning children touch people with a sorcova, a stick with paper flowers, and say “La mulți ani!”.'},
+           {k:'goat',e:'🐐',name:'the Goat (Capra)',fact:'The Goat dances at New Year to loud drums and bells, with a colourful mask.'}],
+  decoys:['🎄','❄️','🧦','🎁','🕯️','🔔','🥜','🍎']}
+};
+const SPOTS=[[60,330],[160,350],[260,322],[360,350],[460,322],[550,350],[70,240],[180,262],[300,252],[410,262],[520,240],[60,150],[150,172],[450,160],[540,150]];
+const TSPOT={gr:[2,7,13,10],it:[5,8,11,0],ro:[1,9,12,6]};
+const FACT_MUSIC={gr:'Greek children play the triangle with the kalanta, the carols they sing from house to house.',it:'The zampognari play bagpipes called zampogne and old Christmas songs in the streets, in some regions of Italy.',ro:'Colinde are Romanian carols. Groups of children sing them from house to house.'};
+const STICKERS={gr:['⛵','⭐','🔔','🍪','❄️','🕯️'],it:['⭐','🧹','🎄','🍰','🔔','❄️'],ro:['⭐','🐐','🐻','🍞','❄️','🔔']};
+
+/* ---------- state ---------- */
+const KEY_DONE='doors.done.v1';
+let done=(function(){ try{ return JSON.parse(store.get(KEY_DONE,'{}'))||{}; }catch(e){ return {}; } })();
+let byDoor={}, syncOk=null, current=null;
+
+/* ---------- sounds ---------- */
+function ensureCtx(){
+  if(!soundOn) return null;
+  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+  if(actx.state==='suspended') actx.resume();
+  return actx;
+}
+function knockSound(n){
+  const c=ensureCtx(); if(!c) return;
+  const t=c.currentTime, o=c.createOscillator(), g=c.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(190+n*25,t); o.frequency.exponentialRampToValueAtTime(70,t+.14);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.25,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+.2);
+}
+function voice(kind,i){
+  const c=ensureCtx(); if(!c) return;
+  if(kind==='gr'){ bell([1760,2093,2349,2637][i],0,1.6,.05); return; }
+  if(kind==='ro'){ bell([523.25,659.25,783.99,1046.5][i],0,1.2,.09); return; }
+  const t=c.currentTime, f=[196,220,247,294][i], g=c.createGain(), lp=c.createBiquadFilter(), o=c.createOscillator(), d=c.createOscillator();
+  o.type='sawtooth'; o.frequency.value=f; d.type='sawtooth'; d.frequency.value=98; lp.type='lowpass'; lp.frequency.value=750;
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.11,t+.06); g.gain.setValueAtTime(.11,t+.42); g.gain.exponentialRampToValueAtTime(.0001,t+.6);
+  o.connect(lp); d.connect(lp); lp.connect(g); g.connect(c.destination); o.start(t); d.start(t); o.stop(t+.65); d.stop(t+.65);
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ---------- village ---------- */
+function doorSvg(col){
+  return '<svg class="dsvg" viewBox="0 0 80 100" aria-hidden="true">'+
+   '<path class="inside" d="M6 98V44A34 34 0 0 1 74 44V98Z" stroke="#5a3a1a" stroke-width="4"/>'+
+   '<g class="leaf"><path d="M6 98V44A34 34 0 0 1 74 44V98Z" fill="'+col+'" stroke="#5a3a1a" stroke-width="4"/>'+
+   '<path d="M26 98V30M40 98V12M54 98V30" stroke="rgba(0,0,0,.25)" stroke-width="2"/>'+
+   '<circle cx="40" cy="62" r="9" fill="none" stroke="#e9b949" stroke-width="4"/><circle cx="40" cy="52" r="3.5" fill="#e9b949"/></g>'+
+   '<path d="M2 36Q10 6 40 4Q70 6 78 36Q60 22 40 22Q20 22 2 36Z" fill="#fff" opacity=".9"/>'+
+   '<text class="tick" x="40" y="70" text-anchor="middle" font-size="34">⭐</text></svg>';
+}
+function renderVillage(){
+  const v=$('village'); v.replaceChildren();
+  HOUSES.forEach((h,hi)=>{
+    const box=document.createElement('section'); box.className='house'; box.setAttribute('aria-label',CNAME[h.c]);
+    box.innerHTML='<h2>'+FLAG[h.c]+' '+CNAME[h.c]+'</h2>';
+    const wins=document.createElement('div'); wins.className='wins';
+    const row=document.createElement('div'); row.className='doors';
+    for(let k=0;k<3;k++){
+      const d=DOORS[hi*3+k];
+      const w=document.createElement('div'); w.className='winl'+(done[d.id]?' lit':''); wins.appendChild(w);
+      const b=document.createElement('button'); b.type='button'; b.className='door'+(done[d.id]?' done':''); b.dataset.id=d.id;
+      b.setAttribute('aria-label','Door '+d.id+', '+CNAME[d.c]+': '+d.name+(done[d.id]?', done':'. Knock three times.'));
+      b.innerHTML=doorSvg(d.col)+'<span class="lbl">'+TYPES[k].icon+' '+d.name+'</span><span class="knocks"><i></i><i></i><i></i></span><span class="hint">'+(done[d.id]?'Done! Tap to play again':'Knock 3 times')+'</span>';
+      b.addEventListener('click',()=>onDoor(d.id,b));
+      row.appendChild(b);
+    }
+    box.append(wins,row); v.appendChild(box);
+  });
+  const n=Object.keys(done).length; let t='Doors you have opened: '+n+' of 9';
+  const total=Object.keys(byDoor).reduce((a,k)=>a+byDoor[k].size,0);
+  if(API&&total) t+='  ·  🌍 All classes together have lit '+total+' windows';
+  $('prog').textContent=t;
+  $('syncState').textContent=!API?'':(syncOk===false?'⚠️ Cannot reach the shared sheet. The game still works on this device.':(syncOk?'🌍 Shared with all classes':'Connecting…'));
+}
+const knock={};
+function onDoor(id,btn){
+  const st=knock[id]||(knock[id]={n:0,t:null});
+  clearTimeout(st.t); st.n++; knockSound(st.n);
+  btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
+  [...btn.querySelectorAll('.knocks i')].forEach((el,i)=>el.classList.toggle('on',i<st.n));
+  if(st.n>=3){
+    st.n=0; btn.classList.add('open');
+    setTimeout(()=>{ [...btn.querySelectorAll('.knocks i')].forEach(el=>el.classList.remove('on')); btn.classList.remove('open'); ensureMe(()=>startActivity(DOORS[id-1])); },700);
+  } else st.t=setTimeout(()=>{ st.n=0; [...btn.querySelectorAll('.knocks i')].forEach(el=>el.classList.remove('on')); },3000);
+}
+
+/* ---------- activity shell ---------- */
+function shell(d,subtitle){
+  const c=$('actCard'); c.replaceChildren(); current={id:d.id,over:false};
+  const top=document.createElement('div'); top.className='top2';
+  const h=document.createElement('h2'); h.id='actTitle'; h.textContent=FLAG[d.c]+' '+d.name;
+  const x=document.createElement('button'); x.type='button'; x.className='x'; x.textContent='✕'; x.setAttribute('aria-label','Close'); x.addEventListener('click',closeAct);
+  top.append(h,x); c.appendChild(top);
+  if(subtitle){ const p=document.createElement('p'); p.className='small'; p.style.margin='0 0 6px'; p.textContent=subtitle; c.appendChild(p); }
+  $('actModal').hidden=false; return c;
+}
+function closeAct(){ $('actModal').hidden=true; current=null; }
+$('actModal').addEventListener('click',e=>{ if(e.target===$('actModal')) closeAct(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeAct(); $('whoModal').hidden=true; } });
+function startActivity(d){ if(d.type==='find') findGame(d); else if(d.type==='music') musicGame(d); else decoGame(d); }
+
+function finishDoor(d,fact){
+  if(!current||current.over) return; current.over=true;
+  const first=!done[d.id]; done[d.id]=true; store.set(KEY_DONE,JSON.stringify(done));
+  if(first) post(d.id);
+  sfx.good();
+  const c=$('actCard'), box=document.createElement('div'); box.className='big-win'; box.textContent='⭐ You lit the window! ⭐';
+  c.appendChild(box);
+  if(fact){ const p=document.createElement('p'); p.textContent=fact; c.appendChild(p); }
+  const row=document.createElement('div'); row.className='row'; const b=document.createElement('button'); b.type='button'; b.className='btn'; b.textContent='Back to the village';
+  b.addEventListener('click',()=>{ closeAct(); renderVillage(); if(Object.keys(done).length===9) celebrateAll(); });
+  row.appendChild(b); c.appendChild(row); renderVillage(); try{ b.focus(); }catch(e){}
+  box.scrollIntoView({block:'center'});
+}
+function celebrateAll(){
+  sfx.star(); toast('🌟 The whole village is lit! Well done!');
+  if(reduce) return;
+  const box=document.createElement('div'); box.className='starburst';
+  for(let i=0;i<40;i++){ const s=document.createElement('span'); s.textContent=['⭐','✨','🌟','❄️'][i%4]; s.style.left=(Math.random()*100)+'vw'; s.style.animationDelay=(Math.random()*1.5)+'s'; s.style.fontSize=(1+Math.random()*1.4)+'rem'; box.appendChild(s); }
+  document.body.appendChild(box); setTimeout(()=>box.remove(),5200);
+}
+
+/* ---------- door type 1: find the hidden things ---------- */
+const NS='http://www.w3.org/2000/svg';
+function sv(name,attrs,parent){ const e=document.createElementNS(NS,name); for(const k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function findGame(d){
+  const S=SCENES[d.c], c=shell(d,S.title+'. Find the four things in the list!');
+  const list=document.createElement('div'); list.className='find'; c.appendChild(list);
+  const chips={};
+  S.targets.forEach(t=>{
+    const ch=document.createElement('span'); ch.className='chip2'; ch.dataset.k=t.k;
+    ch.innerHTML=(t.sym?'<svg viewBox="0 0 100 100"><use href="#'+t.sym+'"/></svg>':'<span style="font-size:1.2rem">'+t.e+'</span>')+'<span>'+t.name+'</span>';
+    list.appendChild(ch); chips[t.k]=ch;
+  });
+  const svg=sv('svg',{viewBox:'0 0 600 400',class:'scene',role:'group','aria-label':S.title},c);
+  const defs=sv('defs',{},svg), g=sv('linearGradient',{id:'bg'+d.id,x1:0,y1:0,x2:0,y2:1},defs);
+  sv('stop',{offset:0,'stop-color':S.bg[0]},g); sv('stop',{offset:1,'stop-color':S.bg[1]},g);
+  sv('rect',{x:0,y:0,width:600,height:400,fill:'url(#bg'+d.id+')'},svg);
+  sv('rect',{x:0,y:300,width:600,height:100,fill:'rgba(0,0,0,.3)'},svg);
+  sv('rect',{x:20,y:200,width:560,height:10,rx:4,fill:'#6b4a2b'},svg); sv('rect',{x:20,y:290,width:560,height:10,rx:4,fill:'#6b4a2b'},svg);
+  sv('path',{d:'M235 125V70A65 65 0 0 1 365 70V125Z',fill:'#0b1740',stroke:'#e8d6b0','stroke-width':8},svg);
+  [[260,60],[300,40],[330,85],[280,100],[345,55]].forEach(p=>sv('circle',{cx:p[0],cy:p[1],r:3,fill:'#fff'},svg));
+  const msg=document.createElement('p'); msg.className='msg'; msg.setAttribute('aria-live','polite'); msg.textContent='Tap the things you can find.';
+  // place things
+  const used=new Set(TSPOT[d.c]); const free=SPOTS.map((p,i)=>i).filter(i=>!used.has(i));
+  let found=0;
+  const place=(spot,build,k,target)=>{
+    const p=SPOTS[spot], rot=((spot*37)%25)-12;
+    const gr=sv('g',{class:'hot',transform:'translate('+p[0]+' '+p[1]+') rotate('+rot+')',tabindex:0,role:'button','aria-label':target?('Something hidden'):'Decoration'},svg);
+    if(target) gr.dataset.k=k;
+    sv('circle',{class:'ring',r:42},gr); build(gr);
+    const act=()=>{
+      if(!target){ sfx.tap(); msg.textContent='Not this one. Keep looking!'; return; }
+      if(gr.classList.contains('found')) return;
+      gr.classList.add('found'); found++; chips[k].classList.add('got'); sfx.good(); msg.textContent=target.name.replace(/^./,x=>x.toUpperCase())+'! '+target.fact;
+      if(found===S.targets.length) setTimeout(()=>finishDoor(d,'You found everything! Every country has its own Christmas treasures.'),900);
+    };
+    gr.addEventListener('click',act); gr.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
+  };
+  const iconBuild=t=>g2=>{ if(t.sym){ const u=sv('use',{x:-34,y:-34,width:68,height:68},g2); u.setAttributeNS('http://www.w3.org/1999/xlink','href','#'+t.sym); u.setAttribute('href','#'+t.sym); } else { const tx=sv('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':58},g2); tx.textContent=t.e; } };
+  S.targets.forEach((t,i)=>place(TSPOT[d.c][i],iconBuild(t),t.k,t));
+  free.slice(0,S.decoys.length).forEach((s,i)=>place(s,iconBuild({e:S.decoys[i]}),null,null));
+  c.appendChild(msg);
+}
+
+/* ---------- door type 2: echo the bells ---------- */
+function musicGame(d){
+  const c=shell(d,'Listen to the sounds. Then play them back in the same order!');
+  const bells=document.createElement('div'); bells.className='bells';
+  const cols=['#e63946','#ffb703','#2a9d8f','#3a86ff'], btns=[];
+  cols.forEach((col,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='bell'; b.style.background=col; b.style.color=col; b.textContent=d.c==='it'?'🎺':(d.c==='gr'?'🔺':'🔔'); b.setAttribute('aria-label','Sound '+(i+1)); bells.appendChild(b); btns.push(b); });
+  const msg=document.createElement('p'); msg.className='msg'; msg.setAttribute('aria-live','polite');
+  const row=document.createElement('div'); row.className='row'; const again=document.createElement('button'); again.type='button'; again.className='btn ghost'; again.textContent='🔁 Listen again'; row.appendChild(again);
+  c.append(bells,msg,row);
+  const lens=[3,4,5]; let round=0, seq=[], pos=0, locked=true, token=0;
+  const light=async(i,ms)=>{ btns[i].classList.add('lit'); voice(d.c,i); await sleep(ms||450); btns[i].classList.remove('lit'); };
+  async function play(){
+    const my=++token; locked=true; pos=0; msg.textContent='Listen… (round '+(round+1)+' of 3)';
+    bells.dataset.seq=seq.join('');
+    await sleep(500);
+    for(const i of seq){ if(my!==token||!current) return; await light(i,520); await sleep(180); }
+    if(my!==token) return; locked=false; msg.textContent='Your turn!';
+  }
+  function newRound(){ seq=[]; let prev=-1; for(let k=0;k<lens[round];k++){ let n; do{ n=Math.floor(Math.random()*4); }while(n===prev&&Math.random()<.7); seq.push(n); prev=n; } play(); }
+  btns.forEach((b,i)=>b.addEventListener('click',async()=>{
+    if(locked||!current) return; light(i,250);
+    if(i===seq[pos]){ pos++; if(pos===seq.length){ locked=true; round++; if(round>=3){ msg.textContent='Great listening!'; bells.querySelectorAll('button').forEach(x=>x.disabled=true); setTimeout(()=>finishDoor(d,FACT_MUSIC[d.c]),700); } else { msg.textContent='✅ Well done! Next round…'; sfx.good(); setTimeout(newRound,1100); } } }
+    else { locked=true; sfx.bad(); msg.textContent='Oops! Listen again.'; setTimeout(play,1000); }
+  }));
+  again.addEventListener('click',()=>{ if(seq.length) play(); });
+  newRound();
+}
+
+/* ---------- door type 3: decorate the window ---------- */
+function decoGame(d){
+  const c=shell(d,'Choose a sticker, then tap the window to place it. Make it beautiful!');
+  const stick=document.createElement('div'); stick.className='stick'; let sel=STICKERS[d.c][0];
+  STICKERS[d.c].forEach((e,i)=>{ const b=document.createElement('button'); b.type='button'; b.textContent=e; b.setAttribute('aria-label','Sticker '+(i+1)); if(i===0) b.classList.add('sel'); b.addEventListener('click',()=>{ sel=e; stick.querySelectorAll('button').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); sfx.tap(); }); stick.appendChild(b); });
+  c.appendChild(stick);
+  const svg=sv('svg',{viewBox:'0 0 360 300',class:'scene','aria-label':'Window to decorate'},c);
+  const defs=sv('defs',{},svg), g=sv('linearGradient',{id:'wn'+d.id,x1:0,y1:0,x2:0,y2:1},defs); sv('stop',{offset:0,'stop-color':'#0b1740'},g); sv('stop',{offset:1,'stop-color':'#1d3b86'},g);
+  sv('rect',{x:0,y:0,width:360,height:300,fill:SCENES[d.c].bg[1]},svg);
+  sv('path',{d:'M60 280V110A120 120 0 0 1 300 110V280Z',fill:'url(#wn'+d.id+')',stroke:'#e8d6b0','stroke-width':10},svg);
+  sv('rect',{x:48,y:276,width:264,height:14,rx:5,fill:'#f4efe6'},svg);
+  [[110,80],[160,50],[210,100],[250,60],[130,150],[230,170],[190,40],[90,200],[270,210]].forEach(p=>sv('circle',{cx:p[0],cy:p[1],r:2.5,fill:'#fff'},svg));
+  const layer=sv('g',{},svg); const placed=[];
+  const msg=document.createElement('p'); msg.className='msg'; msg.setAttribute('aria-live','polite');
+  const row=document.createElement('div'); row.className='row';
+  const undo=document.createElement('button'); undo.type='button'; undo.className='btn ghost'; undo.textContent='↩ Undo';
+  const clear=document.createElement('button'); clear.type='button'; clear.className='btn ghost'; clear.textContent='🧽 Clear';
+  const fin=document.createElement('button'); fin.type='button'; fin.className='btn'; fin.textContent='✅ I am done'; fin.disabled=true; fin.style.opacity=.5;
+  row.append(undo,clear,fin); c.append(msg,row);
+  const upd=()=>{ fin.disabled=placed.length<3; fin.style.opacity=fin.disabled?.5:1; msg.textContent=placed.length<3?('Place at least '+(3-placed.length)+' more sticker'+(3-placed.length===1?'':'s')+'.'):'Lovely! You can add more or press “I am done”.'; };
+  svg.addEventListener('click',e=>{
+    if(placed.length>=14){ msg.textContent='The window is full. Try Undo.'; return; }
+    const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+    if(p.x<50||p.x>310||p.y<20||p.y>285) return;
+    const t=sv('text',{x:p.x,y:p.y,'text-anchor':'middle','dominant-baseline':'central','font-size':38},layer); t.textContent=sel; placed.push(t); sfx.tap(); upd();
+  });
+  undo.addEventListener('click',()=>{ const t=placed.pop(); if(t) t.remove(); upd(); });
+  clear.addEventListener('click',()=>{ while(placed.length) placed.pop().remove(); upd(); });
+  fin.addEventListener('click',()=>{ if(placed.length>=3){ fin.disabled=true; undo.disabled=clear.disabled=true; finishDoor(d,'What a beautiful window! You can take a screenshot and add it to our class book.'); } });
+  upd();
+}
+
+/* ---------- shared sheet (same channel as the calendar: windows 21-29) ---------- */
+function post(id){
+  if(!API||!me.c||!me.n) return;
+  apiCall({action:'ev_add',game:'advent',day:20+id,c:me.c,n:me.n,points:1}).then(r=>{ syncOk=!!(r&&r.ok&&r.v===2); if(syncOk){ (byDoor[id]=byDoor[id]||new Set()).add(me.c+'|'+normName(me.n)); } renderVillage(); }).catch(()=>{ syncOk=false; renderVillage(); });
+}
+function pull(){
+  if(!API) return;
+  apiCall({action:'ev_list',game:'advent'}).then(r=>{
+    if(!r||!r.ok||!Array.isArray(r.events)) throw new Error('bad');
+    const m={}; r.events.forEach(e=>{ if(e.d>=21&&e.d<=29){ (m[e.d-20]=m[e.d-20]||new Set()).add(e.c+'|'+normName(e.n)); } });
+    byDoor=m; syncOk=true; renderVillage();
+  }).catch(()=>{ syncOk=false; renderVillage(); });
+}
+renderWho(); renderVillage(); pull();
+if(API){ setInterval(pull,30000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pull(); }); }
+
+})();
+</script>
+</body>
+</html>

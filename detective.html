@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Customs Detective</title>
+<style>
+:root{--gold:#ffc94d;--gold-soft:#ffe4a0;--text:#eaf0ff;--muted:#a3b3de;--line:rgba(139,166,240,.28);--panel:rgba(13,25,64,.82);
+ --font:"Trebuchet MS","Segoe UI","Helvetica Neue",system-ui,sans-serif;--serif:Georgia,"Palatino Linotype","Times New Roman",serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;color:var(--text);font-family:var(--font);line-height:1.45;
+ background:radial-gradient(ellipse 80% 40% at 50% -5%,#1a3585 0%,transparent 60%),linear-gradient(#050b22,#0a1538 55%,#050b22);background-attachment:fixed;
+ padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,input{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:720px;margin:0 auto;padding:10px 14px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pill{min-height:38px;padding:3px 12px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-weight:700;font-size:.85rem;text-decoration:none;color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.pill:hover{border-color:var(--gold-soft)}
+.pill[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2a1a00}
+h1{font-family:var(--serif);font-size:clamp(1.7rem,6.5vw,2.6rem);line-height:1.1;margin:10px 0 4px;text-align:center;color:var(--gold);text-shadow:0 0 20px rgba(255,190,60,.6)}
+.sub{margin:0 auto 10px;text-align:center;color:#c9d6ff;max-width:34em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.btn{min-height:46px;padding:8px 18px;border:0;border-radius:14px;cursor:pointer;font-weight:800;font-size:1rem;color:#2a1a00;background:linear-gradient(#ffd96b,#ffb02e);box-shadow:0 0 18px rgba(255,185,60,.4)}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--text);box-shadow:none;border:1.5px solid var(--line);font-weight:700}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(2,6,22,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.modal[hidden]{display:none}
+.card{width:100%;max-width:520px;background:#0b1740;border:1.5px solid var(--gold);border-radius:22px;padding:20px 20px 18px;box-shadow:0 0 40px rgba(255,185,60,.3);max-height:92dvh;overflow:auto}
+.lab{display:block;font-weight:700;margin:10px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.txt{width:100%;min-height:46px;font-size:1.05rem;color:var(--text);background:rgba(2,8,28,.7);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;background:#fff3c8;color:#2a1a00;font-weight:700;padding:10px 18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:all .35s;width:max-content;max-width:88vw;text-align:center;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.small{color:var(--muted);font-size:.9rem}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hero{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.stat{padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-weight:700;text-align:center;min-width:110px}
+.stat b{display:block;font-size:1.4rem;color:var(--gold)}
+.cases{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.case{aspect-ratio:1/1;border-radius:16px;border:1.5px solid var(--line);background:linear-gradient(160deg,#10245e,#0a1640);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800}
+.case .no{font-family:var(--serif);font-size:1.7rem;color:var(--gold-soft)}
+.case .st{font-size:.8rem;color:var(--muted);min-height:1em}
+.case.done{background:linear-gradient(160deg,#3a2a08,#1c1404);border-color:var(--gold)}
+.case:hover{border-color:var(--gold-soft)}
+.play{display:grid;gap:12px}
+.cluebox{display:grid;gap:8px}
+.clue{padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:1.1rem;animation:pop .35s ease-out}
+.clue small{display:block;color:var(--gold-soft);font-weight:700;margin-bottom:2px}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+.opts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{min-height:54px;padding:8px 10px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-size:1.02rem;font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--gold-soft)}
+.opt.right{background:#164d2b;border-color:#6fe39b}
+.opt.wrong{background:#5a1a24;border-color:#ff8a8a;opacity:.7}
+.q{font-family:var(--serif);font-size:1.3rem;text-align:center;color:var(--gold-soft)}
+.res{text-align:center}
+.res .big{font-size:3rem}
+.res p{margin:6px 0;font-size:1.08rem}
+.lb{width:100%;border-collapse:collapse}
+.lb td{padding:7px 6px;border-bottom:1px solid var(--line)}
+.lb tr.me td{background:rgba(255,201,77,.15);font-weight:800}
+.lb td:last-child{text-align:right;color:var(--gold);font-weight:800}
+#hintBtn{width:100%}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <a class="pill" href="index.html">← Games</a>
+    <span class="row"><button class="pill" id="whoBtn" type="button"></button><button class="pill" id="soundBtn" type="button" aria-pressed="true"></button></span>
+  </header>
+  <h1>Customs Detective 🔎</h1>
+  <p class="sub">Read the clues and guess who or what is hiding. The fewer clues you need, the more points your class wins!</p>
+  <div id="home">
+    <div class="hero"><div class="stat"><b id="myPts">0</b>our points</div><div class="stat"><b id="myCases">0</b>cases solved</div><button class="btn ghost" id="lbBtn" type="button">🏆 Scores</button></div>
+    <div class="cases" id="cases"></div>
+    <p class="small" style="text-align:center" id="syncState"></p>
+  </div>
+  <div id="play" class="play" hidden></div>
+</div>
+<div class="modal" id="lbModal" hidden role="dialog" aria-modal="true" aria-labelledby="lbTitle">
+  <div class="card"><h2 id="lbTitle" style="margin:0 0 8px;color:var(--gold-soft)">🏆 Class scores</h2><div id="lbBody"></div><div class="row" style="margin-top:12px"><button class="btn" id="lbClose" type="button">Close</button></div></div>
+</div>
+<div class="modal" id="whoModal" hidden role="dialog" aria-modal="true" aria-labelledby="whoTitle">
+  <div class="card">
+    <h2 id="whoTitle" style="margin:0 0 6px;color:var(--gold-soft)">Who are you?</h2>
+    <p class="small" style="margin:0 0 8px">Tell us your country, class and school. Your class name will be shown to the other classes.</p>
+    <span class="lab">Your country</span>
+    <div class="row" id="whoCountries"></div>
+    <label class="lab" for="whoName">Your class and school</label>
+    <input class="txt" id="whoName" maxlength="40" autocomplete="off" placeholder="e.g. 3rd class, Gerakas">
+    <div class="row" style="margin-top:14px"><button class="btn" id="whoSave" type="button">Save</button><button class="btn ghost" id="whoCancel" type="button">Cancel</button></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+/* ---------- shared helpers ---------- */
+const SHARED_URL = 'https://script.google.com/macros/s/AKfycbwDJpstq_x6MGBiT7fsE6Xbf7J5e2tkebCtbq7q8JUDch6ebjjUEyu5366obooOOC2BNQ/exec';
+const API = ((new URLSearchParams(location.search)).get('api') || SHARED_URL || '').trim();
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const COUNTRIES=['gr','it','ro'], CNAME={gr:'Greece',it:'Italy',ro:'Romania'}, FLAG={gr:'🇬🇷',it:'🇮🇹',ro:'🇷🇴'};
+const KEY_CTRY='christmasHarmony.country3', KEY_CLS='christmasHarmony.class3', KEY_SOUND='christmasHarmony.sound';
+let me={c:store.get(KEY_CTRY,''), n:store.get(KEY_CLS,'')};
+if(COUNTRIES.indexOf(me.c)<0) me.c='';
+const normName=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.addEventListener('error',function(e){ var b=$('errBox'); if(!b){ b=document.createElement('div'); b.id='errBox'; b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f2b;color:#fff;padding:8px 12px;border-radius:10px;font:14px sans-serif'; document.body.appendChild(b); } b.textContent='Error: '+(e.message||'')+' ('+(e.lineno||'?')+')'; });
+
+let toastTimer=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2800); }
+
+async function apiCall(params){
+  const u=API+(API.indexOf('?')>=0?'&':'?')+new URLSearchParams(params).toString();
+  const r=await fetch(u,{method:'GET',redirect:'follow'});
+  if(!r.ok) throw new Error('http '+r.status);
+  return r.json();
+}
+
+/* ---------- sound (synthesised bells) ---------- */
+let soundOn=store.get(KEY_SOUND,'1')!=='0', actx=null;
+const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.7,1318.5];
+function bell(freq,when,dur,vol){
+  if(!soundOn) return;
+  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; } }
+  if(actx.state==='suspended') actx.resume();
+  const t=actx.currentTime+(when||0), g=actx.createGain(), o1=actx.createOscillator(), o2=actx.createOscillator(), g2=actx.createGain();
+  o1.type='sine'; o1.frequency.value=freq; o2.type='sine'; o2.frequency.value=freq*2.76; g2.gain.value=.22;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||.1,t+.012); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||1.3));
+  o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(actx.destination);
+  o1.start(t); o2.start(t); o1.stop(t+(dur||1.3)+.05); o2.stop(t+(dur||1.3)+.05);
+}
+const sfx={
+  tap(){ bell(SCALE[5],0,.25,.05); },
+  open(){ [2,4,5].forEach((n,i)=>bell(SCALE[n],i*.08,1,.08)); },
+  good(){ [0,2,4,7].forEach((n,i)=>bell(SCALE[n],i*.09,1.2,.09)); },
+  bad(){ bell(330,0,.5,.06); bell(262,.12,.6,.05); },
+  star(){ [0,2,4,5,7,5,7].forEach((n,i)=>bell(SCALE[n],i*.11,1.8,.1)); [0,2,4].forEach(n=>bell(SCALE[n]/2,.8,2.4,.08)); }
+};
+function renderSoundBtn(){ const b=$('soundBtn'); b.textContent=(soundOn?'🔔':'🔕'); b.setAttribute('aria-pressed',soundOn?'true':'false'); b.setAttribute('aria-label','Sound'); }
+$('soundBtn').addEventListener('click',()=>{ soundOn=!soundOn; store.set(KEY_SOUND,soundOn?'1':'0'); renderSoundBtn(); if(soundOn) sfx.tap(); });
+renderSoundBtn();
+
+/* ---------- who are you? (country + class) ---------- */
+let onMeSaved=null;
+function renderWho(){
+  const b=$('whoBtn');
+  b.textContent = me.c&&me.n ? FLAG[me.c]+' '+me.n+' ✏️' : '👤 Who are you?';
+}
+function openWho(cb){
+  onMeSaved=cb||null;
+  const box=$('whoCountries'); box.replaceChildren();
+  COUNTRIES.forEach(c=>{
+    const b=document.createElement('button'); b.type='button'; b.className='pill'; b.setAttribute('aria-pressed',me.c===c?'true':'false'); b.textContent=FLAG[c]+' '+CNAME[c];
+    b.addEventListener('click',()=>{ me.c=c; sfx.tap(); openWho(onMeSaved); });
+    box.appendChild(b);
+  });
+  $('whoName').value=me.n||''; $('whoModal').hidden=false; setTimeout(()=>{ try{ $('whoName').focus(); }catch(e){} },50);
+}
+function saveWho(){
+  const n=$('whoName').value.trim().replace(/\s+/g,' ').replace(/[<>|]/g,'').slice(0,40);
+  if(!me.c){ toast('Choose your country first.'); return; }
+  if(!n){ toast('Write your class and school first.'); $('whoName').focus(); return; }
+  me.n=n; store.set(KEY_CTRY,me.c); store.set(KEY_CLS,me.n); $('whoModal').hidden=true; renderWho();
+  const cb=onMeSaved; onMeSaved=null; if(cb) cb();
+}
+$('whoBtn').addEventListener('click',()=>openWho(null));
+$('whoSave').addEventListener('click',saveWho);
+$('whoCancel').addEventListener('click',()=>{ $('whoModal').hidden=true; onMeSaved=null; });
+$('whoName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); saveWho(); } });
+function ensureMe(cb){ if(me.c&&me.n){ cb(); } else openWho(cb); }
+
+/* ask for class + school as soon as the page opens */
+setTimeout(function(){ if(!(me.c&&me.n)) openWho(null); },350);
+/* ---------- the cases ---------- */
+const CASES=[
+ {a:'The manger',f:'all',o:['The manger','The karavaki','The Steaua','The sorcova'],c:['I am a wooden box.','Animals eat hay from me.','The Christmas story says baby Jesus was laid in me.','In Italian, the word presepe means me.'],r:'The manger is where, in the Christmas story, baby Jesus was laid after he was born in Bethlehem.'},
+ {a:'La Befana',f:'it',o:['La Befana','Moș Nicolae','Saint Basil','A kallikantzaros'],c:['I fly on a broom.','I bring sweets on the night of 5 January.','I am a kind old lady.','Naughty children may find black sugar “coal” from me.'],r:'La Befana is an Italian lady who brings sweets on the night of 5 January.'},
+ {a:'Saint Basil',f:'gr',o:['Saint Basil','La Befana','Moș Nicolae','Capra'],c:['I bring presents on New Year\u2019s Day.','I am a saint.','Greek families cut a cake for me.','A coin is hidden inside that cake.'],r:'Saint Basil (Ágios Vasílis) brings presents in Greece on 1 January.'},
+ {a:'Moș Nicolae',f:'ro',o:['Moș Nicolae','Babbo Natale','Saint Basil','La Befana'],c:['I come on 6 December.','Children put their shoes by the door for me.','I leave small presents inside.','Romanian children wait for me before Christmas.'],r:'Moș Nicolae leaves small presents in Romanian children\u2019s shoes on 6 December.'},
+ {a:'Panettone',f:'it',o:['Panettone','Cozonac','Melomakarona','Kourabiedes'],c:['I am a cake.','I am tall and soft.','I have raisins and candied fruit.','I come from the city of Milan.'],r:'Panettone is a famous Italian Christmas cake.'},
+ {a:'Kourabiedes',f:'gr',o:['Kourabiedes','Melomakarona','Pandoro','Cozonac'],c:['I am a Greek cookie.','I am made with butter and almonds.','White sugar covers me like snow.'],r:'Kourabiedes are Greek butter cookies covered with white sugar.'},
+ {a:'Cozonac',f:'ro',o:['Cozonac','Sarmale','Panettone','Kourabiedes'],c:['I am a sweet bread.','Romanian families bake me for Christmas.','I am filled with walnuts and cocoa.'],r:'Cozonac is a Romanian sweet bread with nuts and cocoa.'},
+ {a:'Sarmale',f:'ro',o:['Sarmale','Pandoro','Kourabiedes','Cozonac'],c:['I am a hot dish.','I am wrapped in cabbage leaves.','Inside me there is rice and meat.','I cook for many hours.'],r:'Sarmale are Romanian cabbage rolls.'},
+ {a:'The presepe',f:'it',o:['The presepe','The karavaki','The Steaua','The sorcova'],c:['I am a little town.','Mary, Joseph and baby Jesus live in me.','Naples is famous for me.','Italian families build me in December.'],r:'The presepe is the Italian nativity scene.'},
+ {a:'The karavaki',f:'gr',o:['The karavaki','The presepe','The Capra','The zampogna'],c:['I sail, but I am not in the sea.','Greek families decorated me, especially on islands.','I can stand in the place of a tree.','I am a little boat.'],r:'The karavaki is the Greek Christmas boat.'},
+ {a:'The Steaua',f:'ro',o:['The Steaua','The sorcova','The Capra','The triangle'],c:['Children carry me on a pole.','I am decorated and I shine.','I remind us of the star of Bethlehem.','Children sing carols while they carry me.'],r:'The Steaua is the decorated star carried by Romanian children. It reminds us of the star that led the wise men to Bethlehem.'},
+ {a:'Kalanta',f:'gr',o:['Kalanta','Colinde','The zampognari','Tombola'],c:['I am a Greek tradition.','Children go from house to house.','They sing carols on Christmas Eve.','Many of them play a metal triangle.'],r:'Kalanta are Greek carols sung from house to house.'},
+ {a:'The kallikantzaroi',f:'gr',o:['The kallikantzaroi','The zampognari','Ursul','La Befana'],c:['We are naughty goblins.','We come out during the twelve days of Christmas.','People say we make a mess.','Greek stories talk about us.'],r:'The kallikantzaroi are naughty goblins from Greek stories.'},
+ {a:'The zampognari',f:'it',o:['The zampognari','Kalanta','Colinde','Tombola'],c:['We are musicians.','We play bagpipes.','You can hear us in the streets in some regions of Italy.','Our instrument is called the zampogna.'],r:'The zampognari are Italian bagpipe players.'},
+ {a:'Tombola',f:'it',o:['Tombola','The presepe','The vasilopita','The sorcova'],c:['I am a family game.','Players have cards with numbers.','Someone pulls numbers from a bag.','I am like bingo.'],r:'Tombola is an Italian Christmas game, like bingo.'},
+ {a:'The sorcova',f:'ro',o:['The sorcova','The Steaua','The karavaki','The Befana'],c:['I am a stick.','I am decorated with paper flowers.','Children touch people with me on New Year\u2019s morning.','Together we say La mulți ani!'],r:'The sorcova is a Romanian New Year stick with paper flowers.'},
+ {a:'The vasilopita',f:'gr',o:['The vasilopita','Panettone','Cozonac','Pandoro'],c:['I am a New Year cake.','I am cut on 1 January.','A coin hides inside me.','Whoever finds the coin has luck.'],r:'The vasilopita is the Greek New Year cake with a hidden coin.'}
+];
+CASES.forEach((k,i)=>{ const right=k.a, arr=k.o.slice(), s=(i*7+k.a.length)%arr.length; arr.push.apply(arr,arr.splice(0,s)); k.o=arr; k.ai=arr.indexOf(right); k.id=i+1; });
+
+/* ---------- state ---------- */
+const KEY_SC='detective.scores.v1';
+let scores=(function(){ try{ return JSON.parse(store.get(KEY_SC,'{}'))||{}; }catch(e){ return {}; } })();
+let syncOk=null, board=[];
+
+function renderHome(){
+  const g=$('cases'); g.replaceChildren();
+  CASES.forEach(k=>{
+    const b=document.createElement('button'); b.type='button'; const p=scores[k.id]||0;
+    b.className='case'+(p?' done':''); b.setAttribute('aria-label','Case '+k.id+(p?', solved, '+p+' points':', new case'));
+    b.innerHTML='<span class="no">'+k.id+'</span><span class="st">'+(p?'⭐'.repeat(p):'🔎')+'</span>';
+    b.addEventListener('click',()=>{ ensureMe(()=>startCase(k)); });
+    g.appendChild(b);
+  });
+  const tot=Object.keys(scores).reduce((a,k)=>a+scores[k],0);
+  $('myPts').textContent=tot; $('myCases').textContent=Object.keys(scores).length+'/'+CASES.length;
+  $('syncState').textContent=!API?'':(syncOk===false?'⚠️ Cannot reach the shared scores. Your points are saved on this device.':(syncOk?'🌍 Scores are shared with all classes':'Connecting…'));
+}
+
+/* ---------- playing a case ---------- */
+function startCase(k){
+  $('home').hidden=true; const box=$('play'); box.hidden=false; box.replaceChildren(); sfx.tap();
+  let shown=1, finished=false;
+  const head=document.createElement('div'); head.className='q'; head.textContent='Case '+k.id+' of '+CASES.length+': Who or what am I?';
+  const clues=document.createElement('div'); clues.className='cluebox';
+  const opts=document.createElement('div'); opts.className='opts2';
+  const hint=document.createElement('button'); hint.type='button'; hint.className='btn ghost'; hint.id='hintBtn'; hint.textContent='Give me another clue';
+  const msg=document.createElement('p'); msg.className='small'; msg.style.textAlign='center'; msg.setAttribute('aria-live','polite');
+  const back=document.createElement('button'); back.type='button'; back.className='btn ghost'; back.textContent='← All cases';
+  back.addEventListener('click',()=>{ box.hidden=true; $('home').hidden=false; renderHome(); });
+  const pts=()=>Math.max(1,k.c.length-shown+1);
+  function drawClues(){
+    clues.replaceChildren();
+    for(let i=0;i<shown;i++){ const c=document.createElement('div'); c.className='clue'; c.innerHTML='<small>Clue '+(i+1)+'</small>'; c.appendChild(document.createTextNode(k.c[i])); clues.appendChild(c); }
+    hint.hidden=finished||shown>=k.c.length;
+    msg.textContent=finished?'':('A correct answer now is worth '+pts()+(pts()===1?' point.':' points.'));
+  }
+  k.o.forEach((txt,i)=>{
+    const b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=txt;
+    b.addEventListener('click',()=>{
+      if(finished) return;
+      if(i===k.ai){ finished=true; b.classList.add('right'); [...opts.children].forEach(x=>x.disabled=true); win(); }
+      else { b.classList.add('wrong'); b.disabled=true; sfx.bad(); if(shown<k.c.length) shown++; drawClues(); }
+    });
+    opts.appendChild(b);
+  });
+  hint.addEventListener('click',()=>{ if(shown<k.c.length){ shown++; sfx.tap(); drawClues(); } });
+  function win(){
+    const p=pts(), old=scores[k.id]||0; sfx.good();
+    if(p>old){ scores[k.id]=p; store.set(KEY_SC,JSON.stringify(scores)); post(k.id,p); }
+    const res=document.createElement('div'); res.className='res panel';
+    res.innerHTML='<div class="big">'+(p>=3?'🎉':'👏')+'</div>';
+    const h=document.createElement('p'); h.innerHTML='<b></b>'; h.firstChild.textContent='It is '+k.a+'!';
+    const t=document.createElement('p'); t.textContent=k.r+(FLAG[k.f]?' ('+FLAG[k.f]+' '+CNAME[k.f]+')':'');
+    const s=document.createElement('p'); s.style.color='var(--gold)'; s.style.fontWeight='800'; s.textContent='+'+p+(p===1?' point':' points')+' for '+me.n+(p>old?'':' (your best was '+old+')');
+    const row=document.createElement('div'); row.className='row'; row.style.justifyContent='center';
+    const next=document.createElement('button'); next.type='button'; next.className='btn'; next.textContent=k.id<CASES.length?'Next case →':'All cases';
+    next.addEventListener('click',()=>{ if(k.id<CASES.length) startCase(CASES[k.id]); else { box.hidden=true; $('home').hidden=false; renderHome(); } });
+    row.appendChild(next); res.append(h,t,s,row);
+    hint.hidden=true; msg.textContent=''; box.insertBefore(res,back);
+  }
+  box.append(head,clues,opts,msg,hint,back); drawClues();
+}
+
+/* ---------- shared scores ---------- */
+function post(id,p){
+  if(!API||!me.c||!me.n) return;
+  apiCall({action:'ev_add',game:'detective',day:id,c:me.c,n:me.n,points:p}).then(r=>{ syncOk=!!(r&&r.ok&&r.v===2); renderHome(); }).catch(()=>{ syncOk=false; renderHome(); });
+}
+function pull(){
+  if(!API) return Promise.resolve();
+  return apiCall({action:'ev_list',game:'detective'}).then(r=>{
+    if(!r||!r.ok||!Array.isArray(r.events)) throw new Error('bad');
+    const m=new Map();
+    r.events.forEach(e=>{ const k=e.c+'|'+normName(e.n); const o=m.get(k)||{c:e.c,n:e.n,p:0,cases:0}; o.p+=e.p; o.cases++; m.set(k,o); });
+    board=[...m.values()].sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)); syncOk=true; renderHome(); renderBoard();
+  }).catch(()=>{ syncOk=false; renderHome(); renderBoard(); });
+}
+function renderBoard(){
+  const b=$('lbBody'); b.replaceChildren();
+  if(!API){ const p=document.createElement('p'); p.textContent='The shared scores are not connected yet. Your own points are '+Object.keys(scores).reduce((a,k)=>a+scores[k],0)+'.'; b.appendChild(p); return; }
+  if(!board.length){ const p=document.createElement('p'); p.textContent=syncOk===false?'Cannot reach the shared scores right now.':'No scores yet. Solve a case and be the first!'; b.appendChild(p); return; }
+  const t=document.createElement('table'); t.className='lb';
+  board.slice(0,12).forEach((o,i)=>{
+    const tr=document.createElement('tr'); if(me.c===o.c&&normName(me.n)===normName(o.n)) tr.className='me';
+    const a=document.createElement('td'); a.textContent=(i+1)+'.'; const n=document.createElement('td'); n.textContent=FLAG[o.c]+' '+o.n; const p=document.createElement('td'); p.textContent=o.p+' pts';
+    tr.append(a,n,p); t.appendChild(tr);
+  });
+  b.appendChild(t);
+}
+$('lbBtn').addEventListener('click',()=>{ sfx.tap(); $('lbModal').hidden=false; renderBoard(); pull(); });
+$('lbClose').addEventListener('click',()=>{ $('lbModal').hidden=true; });
+$('lbModal').addEventListener('click',e=>{ if(e.target===$('lbModal')) $('lbModal').hidden=true; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ $('lbModal').hidden=true; $('whoModal').hidden=true; } });
+
+renderWho(); renderHome(); pull();
+if(API){ setInterval(pull,30000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pull(); }); }
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Customs Calendar</title>
+<style>
+:root{--gold:#ffc94d;--gold-soft:#ffe4a0;--text:#eaf0ff;--muted:#a3b3de;--line:rgba(139,166,240,.28);--panel:rgba(13,25,64,.82);
+ --font:"Trebuchet MS","Segoe UI","Helvetica Neue",system-ui,sans-serif;--serif:Georgia,"Palatino Linotype","Times New Roman",serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;color:var(--text);font-family:var(--font);line-height:1.45;
+ background:radial-gradient(ellipse 80% 40% at 50% -5%,#1a3585 0%,transparent 60%),linear-gradient(#050b22,#0a1538 55%,#050b22);background-attachment:fixed;
+ padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,input{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:720px;margin:0 auto;padding:10px 14px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pill{min-height:38px;padding:3px 12px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-weight:700;font-size:.85rem;text-decoration:none;color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.pill:hover{border-color:var(--gold-soft)}
+.pill[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2a1a00}
+h1{font-family:var(--serif);font-size:clamp(1.7rem,6.5vw,2.6rem);line-height:1.1;margin:10px 0 4px;text-align:center;color:var(--gold);text-shadow:0 0 20px rgba(255,190,60,.6)}
+.sub{margin:0 auto 10px;text-align:center;color:#c9d6ff;max-width:34em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.btn{min-height:46px;padding:8px 18px;border:0;border-radius:14px;cursor:pointer;font-weight:800;font-size:1rem;color:#2a1a00;background:linear-gradient(#ffd96b,#ffb02e);box-shadow:0 0 18px rgba(255,185,60,.4)}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--text);box-shadow:none;border:1.5px solid var(--line);font-weight:700}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(2,6,22,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.modal[hidden]{display:none}
+.card{width:100%;max-width:520px;background:#0b1740;border:1.5px solid var(--gold);border-radius:22px;padding:20px 20px 18px;box-shadow:0 0 40px rgba(255,185,60,.3);max-height:92dvh;overflow:auto}
+.lab{display:block;font-weight:700;margin:10px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.txt{width:100%;min-height:46px;font-size:1.05rem;color:var(--text);background:rgba(2,8,28,.7);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;background:#fff3c8;color:#2a1a00;font-weight:700;padding:10px 18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:all .35s;width:max-content;max-width:88vw;text-align:center;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.small{color:var(--muted);font-size:.9rem}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 8px}
+.win{position:relative;aspect-ratio:1/1;border-radius:16px;border:1.5px solid var(--line);background:linear-gradient(160deg,#10245e,#0a1640);color:var(--text);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;overflow:hidden}
+.win .num{font-family:var(--serif);font-size:clamp(1.5rem,6vw,2.1rem);line-height:1}
+.win .mon{font-size:.7rem;color:var(--muted);font-weight:600}
+.win.locked{opacity:.5;cursor:not-allowed}
+.win.locked::after{content:"🔒";position:absolute;right:6px;top:4px;font-size:.8rem}
+.win.today{border-color:var(--gold);box-shadow:0 0 18px rgba(255,190,60,.7),inset 0 0 14px rgba(255,190,60,.25);animation:glow 2.4s ease-in-out infinite}
+.win.avail{border-color:rgba(255,201,77,.6)}
+.win.done{background:linear-gradient(160deg,#3a2a08,#1c1404);border-color:var(--gold)}
+.win.done .ico{font-size:1.5rem}
+.win.star.done{box-shadow:0 0 22px rgba(255,201,77,.8)}
+@keyframes glow{0%,100%{box-shadow:0 0 12px rgba(255,190,60,.5),inset 0 0 10px rgba(255,190,60,.2)}50%{box-shadow:0 0 26px rgba(255,190,60,.95),inset 0 0 18px rgba(255,190,60,.4)}}
+.shared{text-align:center;color:#ffe4a0;font-weight:700;min-height:1.4em}
+#progress{text-align:center;color:var(--muted);margin:4px 0}
+.hint{text-align:center;color:var(--muted);font-size:.85rem}
+.win.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.ico-big{font-size:4rem;text-align:center;line-height:1.1;margin:0 0 6px}
+.tag{display:inline-block;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-size:.85rem;color:var(--gold-soft)}
+.card h2{margin:8px 0 6px;font-family:var(--serif);font-size:1.6rem;color:var(--gold)}
+.card p{margin:0 0 10px;font-size:1.08rem}
+.q{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.q b{display:block;margin-bottom:8px}
+.opts{display:grid;gap:8px}
+.opt{min-height:46px;text-align:left;padding:8px 14px;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-size:1.02rem}
+.opt:hover{border-color:var(--gold-soft)}
+.opt.right{background:#164d2b;border-color:#6fe39b}
+.opt.wrong{background:#5a1a24;border-color:#ff8a8a}
+.fb{margin:10px 0 0;font-weight:700;min-height:1.4em}
+.starburst{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.starburst span{position:absolute;font-size:1.6rem;animation:fall 3.2s linear forwards}
+@keyframes fall{from{transform:translateY(-10vh) rotate(0);opacity:1}to{transform:translateY(110vh) rotate(360deg);opacity:.9}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <a class="pill" href="index.html">← Games</a>
+    <span class="row"><button class="pill" id="whoBtn" type="button"></button><button class="pill" id="soundBtn" type="button" aria-pressed="true"></button><button class="pill" id="previewBtn" type="button" aria-pressed="false">👩‍🏫 Preview</button></span>
+  </header>
+  <section id="teacher" class="panel" hidden style="margin:8px 0">
+    <div class="row" style="align-items:center"><label for="daySlider" style="font-weight:700">Pretend it is day</label><input id="daySlider" type="range" min="1" max="20" value="1" style="flex:1;accent-color:var(--gold)"><strong id="dayOut"></strong></div>
+    <p class="small" style="margin:6px 0 0">Preview only: nothing is sent to the shared sheet while preview is on.</p>
+  </section>
+  <h1>Christmas Customs Calendar</h1>
+  <p class="sub">Open one window each day, from 6 to 25 December. Every window hides a Christmas custom from Greece, Italy or Romania.</p>
+  <div class="shared" id="shared"></div>
+  <div class="grid" id="grid"></div>
+  <div id="progress"></div>
+  <p class="hint" id="syncState"></p>
+</div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="card" id="mCard"></div>
+</div>
+<div class="modal" id="whoModal" hidden role="dialog" aria-modal="true" aria-labelledby="whoTitle">
+  <div class="card">
+    <h2 id="whoTitle" style="margin:0 0 6px;color:var(--gold-soft)">Who are you?</h2>
+    <p class="small" style="margin:0 0 8px">Tell us your country, class and school. Your class name will be shown to the other classes.</p>
+    <span class="lab">Your country</span>
+    <div class="row" id="whoCountries"></div>
+    <label class="lab" for="whoName">Your class and school</label>
+    <input class="txt" id="whoName" maxlength="40" autocomplete="off" placeholder="e.g. 3rd class, Gerakas">
+    <div class="row" style="margin-top:14px"><button class="btn" id="whoSave" type="button">Save</button><button class="btn ghost" id="whoCancel" type="button">Cancel</button></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+/* ---------- shared helpers ---------- */
+const SHARED_URL = 'https://script.google.com/macros/s/AKfycbwDJpstq_x6MGBiT7fsE6Xbf7J5e2tkebCtbq7q8JUDch6ebjjUEyu5366obooOOC2BNQ/exec';
+const API = ((new URLSearchParams(location.search)).get('api') || SHARED_URL || '').trim();
+const $ = id => document.getElementById(id);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:v; }catch(e){ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const COUNTRIES=['gr','it','ro'], CNAME={gr:'Greece',it:'Italy',ro:'Romania'}, FLAG={gr:'🇬🇷',it:'🇮🇹',ro:'🇷🇴'};
+const KEY_CTRY='christmasHarmony.country3', KEY_CLS='christmasHarmony.class3', KEY_SOUND='christmasHarmony.sound';
+let me={c:store.get(KEY_CTRY,''), n:store.get(KEY_CLS,'')};
+if(COUNTRIES.indexOf(me.c)<0) me.c='';
+const normName=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
+const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+window.addEventListener('error',function(e){ var b=$('errBox'); if(!b){ b=document.createElement('div'); b.id='errBox'; b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#7a1f2b;color:#fff;padding:8px 12px;border-radius:10px;font:14px sans-serif'; document.body.appendChild(b); } b.textContent='Error: '+(e.message||'')+' ('+(e.lineno||'?')+')'; });
+
+let toastTimer=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2800); }
+
+async function apiCall(params){
+  const u=API+(API.indexOf('?')>=0?'&':'?')+new URLSearchParams(params).toString();
+  const r=await fetch(u,{method:'GET',redirect:'follow'});
+  if(!r.ok) throw new Error('http '+r.status);
+  return r.json();
+}
+
+/* ---------- sound (synthesised bells) ---------- */
+let soundOn=store.get(KEY_SOUND,'1')!=='0', actx=null;
+const SCALE=[523.25,587.33,659.25,783.99,880,1046.5,1174.7,1318.5];
+function bell(freq,when,dur,vol){
+  if(!soundOn) return;
+  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return; } }
+  if(actx.state==='suspended') actx.resume();
+  const t=actx.currentTime+(when||0), g=actx.createGain(), o1=actx.createOscillator(), o2=actx.createOscillator(), g2=actx.createGain();
+  o1.type='sine'; o1.frequency.value=freq; o2.type='sine'; o2.frequency.value=freq*2.76; g2.gain.value=.22;
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||.1,t+.012); g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||1.3));
+  o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(actx.destination);
+  o1.start(t); o2.start(t); o1.stop(t+(dur||1.3)+.05); o2.stop(t+(dur||1.3)+.05);
+}
+const sfx={
+  tap(){ bell(SCALE[5],0,.25,.05); },
+  open(){ [2,4,5].forEach((n,i)=>bell(SCALE[n],i*.08,1,.08)); },
+  good(){ [0,2,4,7].forEach((n,i)=>bell(SCALE[n],i*.09,1.2,.09)); },
+  bad(){ bell(330,0,.5,.06); bell(262,.12,.6,.05); },
+  star(){ [0,2,4,5,7,5,7].forEach((n,i)=>bell(SCALE[n],i*.11,1.8,.1)); [0,2,4].forEach(n=>bell(SCALE[n]/2,.8,2.4,.08)); }
+};
+function renderSoundBtn(){ const b=$('soundBtn'); b.textContent=(soundOn?'🔔':'🔕'); b.setAttribute('aria-pressed',soundOn?'true':'false'); b.setAttribute('aria-label','Sound'); }
+$('soundBtn').addEventListener('click',()=>{ soundOn=!soundOn; store.set(KEY_SOUND,soundOn?'1':'0'); renderSoundBtn(); if(soundOn) sfx.tap(); });
+renderSoundBtn();
+
+/* ---------- who are you? (country + class) ---------- */
+let onMeSaved=null;
+function renderWho(){
+  const b=$('whoBtn');
+  b.textContent = me.c&&me.n ? FLAG[me.c]+' '+me.n+' ✏️' : '👤 Who are you?';
+}
+function openWho(cb){
+  onMeSaved=cb||null;
+  const box=$('whoCountries'); box.replaceChildren();
+  COUNTRIES.forEach(c=>{
+    const b=document.createElement('button'); b.type='button'; b.className='pill'; b.setAttribute('aria-pressed',me.c===c?'true':'false'); b.textContent=FLAG[c]+' '+CNAME[c];
+    b.addEventListener('click',()=>{ me.c=c; sfx.tap(); openWho(onMeSaved); });
+    box.appendChild(b);
+  });
+  $('whoName').value=me.n||''; $('whoModal').hidden=false; setTimeout(()=>{ try{ $('whoName').focus(); }catch(e){} },50);
+}
+function saveWho(){
+  const n=$('whoName').value.trim().replace(/\s+/g,' ').replace(/[<>|]/g,'').slice(0,40);
+  if(!me.c){ toast('Choose your country first.'); return; }
+  if(!n){ toast('Write your class and school first.'); $('whoName').focus(); return; }
+  me.n=n; store.set(KEY_CTRY,me.c); store.set(KEY_CLS,me.n); $('whoModal').hidden=true; renderWho();
+  const cb=onMeSaved; onMeSaved=null; if(cb) cb();
+}
+$('whoBtn').addEventListener('click',()=>openWho(null));
+$('whoSave').addEventListener('click',saveWho);
+$('whoCancel').addEventListener('click',()=>{ $('whoModal').hidden=true; onMeSaved=null; });
+$('whoName').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); saveWho(); } });
+function ensureMe(cb){ if(me.c&&me.n){ cb(); } else openWho(cb); }
+
+/* ask for class + school as soon as the page opens */
+setTimeout(function(){ if(!(me.c&&me.n)) openWho(null); },350);
+/* ---------- the 20 windows ---------- */
+const WIN=[
+ {i:'👞',f:'ro',t:'Moș Nicolae',x:'On 6 December Romanian children put their shoes by the door. Moș Nicolae (Saint Nicholas) leaves small presents inside.',q:'Where do Romanian children find small presents on 6 December?',o:['In their shoes','In their hats','Under the bed'],a:0},
+ {i:'🐑',f:'all',t:'The first Christmas',x:'For Christians, Christmas is the birthday of Jesus. The story says that he was born in a stable in Bethlehem and laid in a manger, a box where animals eat. Shepherds and wise men followed a bright star to find him.',q:'What is a manger?',o:['A box where animals eat','A kind of cake','A Christmas star'],a:0},
+ {i:'🏘️',f:'it',t:'The presepe',x:'Many Italian families build a presepe, a little nativity town with Mary, Joseph and baby Jesus. Naples is famous for its presepi.',q:'What is a presepe?',o:['A nativity scene','A Christmas cake','A carol'],a:0},
+ {i:'🔺',f:'gr',t:'Kalanta and the triangle',x:'On Christmas Eve Greek children walk from house to house and sing carols called kalanta. Many play a metal triangle.',q:'Which instrument do many Greek children play with the carols?',o:['A triangle','A piano','A trumpet'],a:0},
+ {i:'🎶',f:'ro',t:'Colinde',x:'Colinde are Romanian carols. Groups of children visit houses and sing. They get nuts, apples, sweet bread or a little money.',q:'What are colinde?',o:['Carols','Cookies','Shoes'],a:0},
+ {i:'🍰',f:'it',t:'Panettone and pandoro',x:'Panettone is a tall soft cake with raisins and candied fruit. Pandoro is a golden cake shaped like a star and covered with sugar.',q:'Which cake is shaped like a star?',o:['Pandoro','Panettone','Cozonac'],a:0},
+ {i:'🍪',f:'gr',t:'Melomakarona and kourabiedes',x:'Melomakarona are soft honey cookies with nuts. Kourabiedes are buttery cookies covered with white sugar, like snow.',q:'Which cookie is covered with white sugar like snow?',o:['Kourabiedes','Melomakarona','Panettone'],a:0},
+ {i:'⭐',f:'ro',t:'The Star (Steaua)',x:'In Romania children carry a big decorated star on a pole from house to house and sing about the star of Bethlehem.',q:'What do the children carry?',o:['A decorated star','A goat mask','A little boat'],a:0},
+ {i:'⛵',f:'gr',t:'The Christmas boat',x:'In the past many Greek families, especially on islands, decorated a small boat instead of a tree. Today many families have both!',q:'What did many Greek families decorate instead of a tree?',o:['A boat','A shoe','A broom'],a:0},
+ {i:'🎺',f:'it',t:'The zampognari',x:'In some parts of Italy musicians called zampognari play bagpipes (zampogne) and old Christmas songs in the streets.',q:'What do the zampognari play?',o:['Bagpipes','A triangle','Drums only'],a:0},
+ {i:'🥬',f:'ro',t:'Sarmale and cozonac',x:'Sarmale are cabbage leaves filled with meat and rice. Cozonac is a sweet bread with nuts and cocoa.',q:'What are sarmale wrapped in?',o:['Cabbage leaves','Pastry','Paper'],a:0},
+ {i:'👋',f:'all',t:'Say it in four languages',x:'Greek: Kalá Christoúgenna. Italian: Buon Natale. Romanian: Crăciun fericit. English: Merry Christmas! Try to say all four.',q:'Which one is Italian?',o:['Buon Natale','Crăciun fericit','Kalá Christoúgenna'],a:0},
+ {i:'👺',f:'gr',t:'The kallikantzaroi',x:'Kallikantzaroi are naughty goblins from Greek stories. People say they come out during the twelve days of Christmas and make a mess.',q:'Who are the kallikantzaroi?',o:['Naughty goblins','Kind angels','Singing birds'],a:0},
+ {i:'🧹',f:'it',t:'La Befana',x:'La Befana is a kind old lady who flies on a broom. On the night of 5 January she brings sweets to good children and black sugar coal to naughty ones.',q:'What does La Befana fly on?',o:['A broom','A sleigh','A boat'],a:0},
+ {i:'🐻',f:'ro',t:'Goat and Bear',x:'Around New Year, people in Romania dress up as a goat (Capra) or a bear (Ursul) and dance to loud drums and bells.',q:'Which two animals appear in these dances?',o:['A goat and a bear','A cat and a dog','A horse and a bird'],a:0},
+ {i:'🪙',f:'gr',t:'Saint Basil and the vasilopita',x:'Saint Basil (Ágios Vasílis) brings presents on New Year\u2019s Day. Families cut the vasilopita cake. A coin is hidden inside, and whoever finds it has luck all year!',q:'What is hidden inside the vasilopita?',o:['A coin','A ring','A key'],a:0},
+ {i:'🎲',f:'it',t:'Tombola',x:'Many Italian families play tombola at Christmas. It is like bingo: numbers are pulled from a bag and players check their cards.',q:'Which game is like bingo?',o:['Tombola','Presepe','Befana'],a:0},
+ {i:'🌸',f:'ro',t:'Sorcova and Plugușorul',x:'On New Year\u2019s morning Romanian children touch people gently with a sorcova, a stick with paper flowers, and say La mulți ani! The night before, people recite a long poem called Plugușorul.',q:'What is a sorcova?',o:['A stick with paper flowers','A kind of cake','A pair of shoes'],a:0},
+ {i:'🌙',f:'all',t:'Christmas Eve',x:'Tonight Greek children sing kalanta, Romanian children wait for Moș Crăciun and Italian families put baby Jesus in the presepe, the manger scene.',q:'In which country do children sing kalanta with a triangle?',o:['Greece','Italy','Romania'],a:0},
+ {i:'🌟',f:'all',t:'The Harmony Star',x:'Three countries, many wishes, one star! From all our classes: Kalá Christoúgenna, Buon Natale, Crăciun fericit and Merry Christmas!',q:null}
+];
+WIN.forEach(w=>{ if(w.q){ const right=w.o[w.a], seed=w.t.length+w.i.length; const arr=w.o.slice(); const k=seed%arr.length; arr.push.apply(arr,arr.splice(0,k)); w.o=arr; w.a=arr.indexOf(right); } });
+const FLAGW={gr:'🇬🇷 Greece',it:'🇮🇹 Italy',ro:'🇷🇴 Romania',all:'🌍 All our countries'};
+
+/* ---------- state ---------- */
+const KEY_OPEN='advent.opened.v1';
+let opened=(function(){ try{ return JSON.parse(store.get(KEY_OPEN,'{}'))||{}; }catch(e){ return {}; } })();
+const preview={on:false,day:1};
+let byDay={}, syncOk=null;
+
+function realDay(){ const n=new Date(); if(n.getMonth()<11) return 0; return Math.max(0,Math.min(20,n.getDate()-5)); }
+const curDay=()=>preview.on?preview.day:realDay();
+const dateOf=d=>new Date(new Date().getFullYear(),11,5+d);
+const dateLabel=d=>dateOf(d).toLocaleDateString('en-GB',{day:'numeric',month:'long'});
+
+/* ---------- grid ---------- */
+function renderGrid(){
+  const today=curDay(), g=$('grid'); g.replaceChildren();
+  WIN.forEach((w,idx)=>{
+    const d=idx+1, b=document.createElement('button'); b.type='button';
+    const isOpen=!!opened[d], locked=d>today;
+    b.className='win'+(locked?' locked':'')+(d===today&&!isOpen?' today':'')+(!locked&&!isOpen?' avail':'')+(isOpen?' done':'')+(d===20?' star':'');
+    const dt=dateOf(d);
+    b.setAttribute('aria-label','Window '+d+', '+dateLabel(d)+(locked?', locked':(isOpen?', opened':', ready to open')));
+    b.innerHTML=(isOpen?'<span class="ico">'+w.i+'</span>':'')+'<span class="num">'+dt.getDate()+'</span><span class="mon">'+dt.toLocaleDateString('en-GB',{month:'short'})+'</span>';
+    b.addEventListener('click',()=>{ if(locked){ sfx.bad(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); toast('This window opens on '+dateLabel(d)+'.'); return; } openWindow(d); });
+    g.appendChild(b);
+  });
+  const n=Object.keys(opened).filter(k=>+k<=today).length;
+  $('progress').textContent = today===0 ? 'The calendar starts on 6 December.' : 'You have opened '+n+' of '+today+' windows.';
+  renderShared();
+}
+function classKey(c,n){ return c+'|'+normName(n); }
+function renderShared(){
+  const today=curDay(), s=byDay[today]?byDay[today].size:0;
+  $('shared').textContent = !API ? '' : (today>=1 ? (s? '🌍 '+s+(s===1?' class has':' classes have')+' opened today\u2019s window':'🌍 Be the first class to open today\u2019s window!') : '');
+  $('syncState').textContent = !API ? '' : (syncOk===false?'⚠️ Cannot reach the shared sheet. The calendar still works on this device.':(syncOk?'🌍 Shared with all classes':'Connecting…'));
+}
+
+/* ---------- a window ---------- */
+function openWindow(d){
+  ensureMe(function(){
+    const w=WIN[d-1]; sfx.open();
+    const first=!opened[d]; opened[d]=opened[d]||{answered:false}; store.set(KEY_OPEN,JSON.stringify(opened));
+    if(first) post(d);
+    showCard(d); renderGrid();
+    if(d===20){ celebrate(); }
+  });
+}
+function showCard(d){
+  const w=WIN[d-1], c=$('mCard'); c.replaceChildren();
+  const seen=byDay[d]?byDay[d].size:0;
+  const h=document.createElement('div');
+  h.innerHTML='<div class="ico-big">'+w.i+'</div><div style="text-align:center"><span class="tag">Window '+d+' · '+dateLabel(d)+'</span> <span class="tag">'+FLAGW[w.f]+'</span></div>';
+  const t=document.createElement('h2'); t.id='mTitle'; t.textContent=w.t; t.style.textAlign='center';
+  const p=document.createElement('p'); p.textContent=w.x;
+  c.append(h,t,p);
+  if(w.q){
+    const q=document.createElement('div'); q.className='q';
+    const b=document.createElement('b'); b.textContent='Quick question: '+w.q; q.appendChild(b);
+    const ops=document.createElement('div'); ops.className='opts';
+    const fb=document.createElement('p'); fb.className='fb'; fb.setAttribute('aria-live','polite');
+    let done=!!(opened[d]&&opened[d].answered);
+    w.o.forEach((txt,i)=>{
+      const o=document.createElement('button'); o.type='button'; o.className='opt'; o.textContent=txt;
+      if(done&&i===w.a){ o.classList.add('right'); }
+      o.addEventListener('click',()=>{
+        if(done) return;
+        if(i===w.a){ done=true; o.classList.add('right'); fb.textContent='✅ Well done!'; sfx.good(); opened[d]={answered:true}; store.set(KEY_OPEN,JSON.stringify(opened)); }
+        else { o.classList.add('wrong'); o.disabled=true; fb.textContent='Not quite. Try again!'; sfx.bad(); }
+      });
+      ops.appendChild(o);
+    });
+    if(done) fb.textContent='✅ You already answered this one.';
+    q.append(ops,fb); c.appendChild(q);
+  }
+  if(API&&seen){ const s=document.createElement('p'); s.className='small'; s.style.marginTop='10px'; s.textContent='🌍 '+seen+(seen===1?' class has':' classes have')+' opened this window.'; c.appendChild(s); }
+  const cl=document.createElement('div'); cl.className='row'; cl.style.marginTop='12px';
+  const bt=document.createElement('button'); bt.type='button'; bt.className='btn'; bt.textContent='Close';
+  bt.addEventListener('click',()=>{ $('modal').hidden=true; sfx.tap(); });
+  cl.appendChild(bt); c.appendChild(cl);
+  $('modal').hidden=false; setTimeout(()=>{ try{ bt.focus(); }catch(e){} },50);
+}
+$('modal').addEventListener('click',e=>{ if(e.target===$('modal')) $('modal').hidden=true; });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ $('modal').hidden=true; $('whoModal').hidden=true; } });
+
+function celebrate(){
+  sfx.star();
+  if(reduce) return;
+  const box=document.createElement('div'); box.className='starburst';
+  for(let i=0;i<40;i++){ const s=document.createElement('span'); s.textContent=['⭐','✨','🌟','❄️'][i%4]; s.style.left=(Math.random()*100)+'vw'; s.style.animationDelay=(Math.random()*1.5)+'s'; s.style.fontSize=(1+Math.random()*1.4)+'rem'; box.appendChild(s); }
+  document.body.appendChild(box); setTimeout(()=>box.remove(),5200);
+}
+
+/* ---------- shared sheet ---------- */
+function post(d){
+  if(!API||preview.on||!me.c||!me.n) return;
+  apiCall({action:'ev_add',game:'advent',day:d,c:me.c,n:me.n,points:1}).then(r=>{ if(r&&r.ok&&r.v===2){ syncOk=true; (byDay[d]=byDay[d]||new Set()).add(classKey(me.c,me.n)); } else syncOk=false; renderShared(); }).catch(()=>{ syncOk=false; renderShared(); });
+}
+function pull(){
+  if(!API) return;
+  apiCall({action:'ev_list',game:'advent'}).then(r=>{
+    if(!r||!r.ok||!Array.isArray(r.events)) throw new Error('bad');
+    const m={}; r.events.forEach(e=>{ (m[e.d]=m[e.d]||new Set()).add(classKey(e.c,e.n)); });
+    byDay=m; syncOk=true; renderShared();
+  }).catch(()=>{ syncOk=false; renderShared(); });
+}
+
+/* ---------- teacher preview ---------- */
+$('previewBtn').addEventListener('click',()=>{
+  preview.on=!preview.on; preview.day=Math.max(1,realDay());
+  $('teacher').hidden=!preview.on; $('previewBtn').setAttribute('aria-pressed',preview.on?'true':'false');
+  $('daySlider').value=preview.day; $('dayOut').textContent=dateLabel(preview.day); sfx.tap(); renderGrid();
+});
+$('daySlider').addEventListener('input',e=>{ preview.day=+e.target.value; $('dayOut').textContent=dateLabel(preview.day); renderGrid(); });
+
+renderWho(); renderGrid(); pull();
+if(API){ setInterval(pull,30000); document.addEventListener('visibilitychange',()=>{ if(!document.hidden) pull(); }); }
+
+})();
+</script>
+</body>
+</html>
