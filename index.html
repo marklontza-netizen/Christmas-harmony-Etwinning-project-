@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Christmas Harmony – Our Games</title>
+<style>
+:root{--gold:#ffc94d;--gold-soft:#ffe4a0;--text:#eaf0ff;--muted:#a3b3de;--line:rgba(139,166,240,.28);--panel:rgba(13,25,64,.82);
+ --font:"Trebuchet MS","Segoe UI","Helvetica Neue",system-ui,sans-serif;--serif:Georgia,"Palatino Linotype","Times New Roman",serif}
+*{box-sizing:border-box}html,body{margin:0}
+body{min-height:100vh;color:var(--text);font-family:var(--font);line-height:1.45;
+ background:radial-gradient(ellipse 80% 40% at 50% -5%,#1a3585 0%,transparent 60%),linear-gradient(#050b22,#0a1538 55%,#050b22);background-attachment:fixed;
+ padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+button,input{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.app{max-width:720px;margin:0 auto;padding:10px 14px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.pill{min-height:38px;padding:3px 12px;border-radius:999px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);cursor:pointer;font-weight:700;font-size:.85rem;text-decoration:none;color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.pill:hover{border-color:var(--gold-soft)}
+.pill[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2a1a00}
+h1{font-family:var(--serif);font-size:clamp(1.7rem,6.5vw,2.6rem);line-height:1.1;margin:10px 0 4px;text-align:center;color:var(--gold);text-shadow:0 0 20px rgba(255,190,60,.6)}
+.sub{margin:0 auto 10px;text-align:center;color:#c9d6ff;max-width:34em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.btn{min-height:46px;padding:8px 18px;border:0;border-radius:14px;cursor:pointer;font-weight:800;font-size:1rem;color:#2a1a00;background:linear-gradient(#ffd96b,#ffb02e);box-shadow:0 0 18px rgba(255,185,60,.4)}
+.btn.ghost{background:rgba(255,255,255,.07);color:var(--text);box-shadow:none;border:1.5px solid var(--line);font-weight:700}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(2,6,22,.78);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.modal[hidden]{display:none}
+.card{width:100%;max-width:520px;background:#0b1740;border:1.5px solid var(--gold);border-radius:22px;padding:20px 20px 18px;box-shadow:0 0 40px rgba(255,185,60,.3);max-height:92dvh;overflow:auto}
+.lab{display:block;font-weight:700;margin:10px 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.txt{width:100%;min-height:46px;font-size:1.05rem;color:var(--text);background:rgba(2,8,28,.7);border:1.5px solid var(--line);border-radius:14px;padding:8px 12px}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;background:#fff3c8;color:#2a1a00;font-weight:700;padding:10px 18px;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);transition:all .35s;width:max-content;max-width:88vw;text-align:center;z-index:50}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.small{color:var(--muted);font-size:.9rem}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 80px 120px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 150px 60px,#dfe9ff 50%,transparent 51%),radial-gradient(2px 2px at 210px 170px,#fff 50%,transparent 51%);background-size:240px 200px;opacity:.5;animation:snow 14s linear infinite}
+@keyframes snow{to{background-position:60px 200px}}
+.app{position:relative;max-width:860px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:18px 0}
+.g{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--text);padding:16px 16px 14px;border-radius:20px;border:1.5px solid var(--line);background:linear-gradient(160deg,#10245e,#0a1640);transition:transform .15s,border-color .15s,box-shadow .15s}
+.g:hover,.g:focus-visible{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 0 22px rgba(255,190,60,.45)}
+.g .ic{font-size:2.6rem;line-height:1}
+.g h2{margin:2px 0 0;font-family:var(--serif);font-size:1.3rem;color:var(--gold)}
+.g p{margin:0;color:#c9d6ff;flex:1}
+.g .go{align-self:flex-start;margin-top:6px;padding:6px 16px;border-radius:999px;background:linear-gradient(#ffd96b,#ffb02e);color:#2a1a00;font-weight:800}
+.tip{text-align:center;color:var(--muted);font-size:.95rem;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+<h1>Christmas Harmony<br>Our Games 🌟</h1>
+<p class="sub">Six Christmas games made for our classes in Greece, Italy and Romania. Choose a game and play with your friends!</p>
+<div class="grid"><a class="g" href="wishes.html"><span class="ic" aria-hidden="true">💌</span><h2>Wish Mailbox</h2><p>Send a Christmas wish. It travels to all the other classes and lights up our map.</p><span class="go">Play →</span></a><a class="g" href="tree.html"><span class="ic" aria-hidden="true">🎄</span><h2>Our Shared Musical Tree</h2><p>Every class lights ornaments on one shared tree and fills it with music.</p><span class="go">Play →</span></a><a class="g" href="sleigh.html"><span class="ic" aria-hidden="true">🛷</span><h2>Santa’s Sleigh Relay</h2><p>Fly with Santa’s sleigh across our countries and pass the relay code to the next class.</p><span class="go">Play →</span></a><a class="g" href="advent.html"><span class="ic" aria-hidden="true">📅</span><h2>Christmas Customs Calendar</h2><p>Open one window a day, from 6 to 25 December, and discover a custom of our countries.</p><span class="go">Play →</span></a><a class="g" href="detective.html"><span class="ic" aria-hidden="true">🔎</span><h2>Customs Detective</h2><p>Read the clues and guess who or what is hiding. The fewer clues you need, the more points your class wins.</p><span class="go">Play →</span></a><a class="g" href="doors.html"><span class="ic" aria-hidden="true">🚪</span><h2>Knock Three Times</h2><p>Knock three times on a magic door and find, listen or decorate. Light all nine windows of the village!</p><span class="go">Play →</span></a></div>
+<p class="tip">Tip: the games ask for your country, class and school once. Always write your class name in the same way.</p>
+</div>
+</body>
+</html>
