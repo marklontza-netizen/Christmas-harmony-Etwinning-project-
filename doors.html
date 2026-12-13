@@ -467,7 +467,7 @@ function decoGame(d){
 /* ---------- shared sheet (same channel as the calendar: windows 21-29) ---------- */
 function post(id){
   if(!API||!me.c||!me.n) return;
-  apiCall({action:'ev_add',game:'advent',day:20+id,c:me.c,n:me.n,points:1}).then(r=>{ syncOk=!!(r&&r.ok&&r.v===2); if(syncOk){ (byDoor[id]=byDoor[id]||new Set()).add(me.c+'|'+normName(me.n)); } renderVillage(); }).catch(()=>{ syncOk=false; renderVillage(); });
+  apiCall({action:'ev_add',game:'advent',day:20+id,co:me.c,n:me.n,points:1}).then(r=>{ syncOk=!!(r&&r.ok&&r.v===2); if(syncOk){ (byDoor[id]=byDoor[id]||new Set()).add(me.c+'|'+normName(me.n)); } renderVillage(); }).catch(()=>{ syncOk=false; renderVillage(); });
 }
 function pull(){
   if(!API) return;

@@ -999,10 +999,10 @@ async function pullWishes(){
 }
 function pushWish(w){
   if(!API) return Promise.resolve(null);
-  return apiCall({action:'add2',id:w.id,c:w.c,n:w.n,ts:w.ts,txt:w.txt}).then(d=>{ setSync(!!(d&&d.ok&&d.v===2)); return d; }).catch(()=>{
+  return apiCall({action:'add2',id:w.id,co:w.c,n:w.n,ts:w.ts,txt:w.txt}).then(d=>{ setSync(!!(d&&d.ok&&d.v===2)); return d; }).catch(()=>{
     setSync(false);
     /* the reply could not be read: send again without asking for a reply */
-    const u=API+(API.indexOf('?')>=0?'&':'?')+new URLSearchParams({action:'add2',id:w.id,c:w.c,n:w.n,ts:w.ts,txt:w.txt,t:Date.now()}).toString();
+    const u=API+(API.indexOf('?')>=0?'&':'?')+new URLSearchParams({action:'add2',id:w.id,co:w.c,n:w.n,ts:w.ts,txt:w.txt,t:Date.now()}).toString();
     return fetch(u,{mode:'no-cors',credentials:'omit',cache:'no-store'}).then(()=>null,()=>null);
   });
 }

@@ -303,7 +303,7 @@ function celebrate(){
 /* ---------- shared sheet ---------- */
 function post(d){
   if(!API||preview.on||!me.c||!me.n) return;
-  apiCall({action:'ev_add',game:'advent',day:d,c:me.c,n:me.n,points:1}).then(r=>{ if(r&&r.ok&&r.v===2){ syncOk=true; (byDay[d]=byDay[d]||new Set()).add(classKey(me.c,me.n)); } else syncOk=false; renderShared(); }).catch(()=>{ syncOk=false; renderShared(); });
+  apiCall({action:'ev_add',game:'advent',day:d,co:me.c,n:me.n,points:1}).then(r=>{ if(r&&r.ok&&r.v===2){ syncOk=true; (byDay[d]=byDay[d]||new Set()).add(classKey(me.c,me.n)); } else syncOk=false; renderShared(); }).catch(()=>{ syncOk=false; renderShared(); });
 }
 function pull(){
   if(!API) return;

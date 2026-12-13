@@ -267,7 +267,7 @@ function startCase(k){
 /* ---------- shared scores ---------- */
 function post(id,p){
   if(!API||!me.c||!me.n) return;
-  apiCall({action:'ev_add',game:'detective',day:id,c:me.c,n:me.n,points:p}).then(r=>{ syncOk=!!(r&&r.ok&&r.v===2); renderHome(); }).catch(()=>{ syncOk=false; renderHome(); });
+  apiCall({action:'ev_add',game:'detective',day:id,co:me.c,n:me.n,points:p}).then(r=>{ syncOk=!!(r&&r.ok&&r.v===2); renderHome(); }).catch(()=>{ syncOk=false; renderHome(); });
 }
 function pull(){
   if(!API) return Promise.resolve();
