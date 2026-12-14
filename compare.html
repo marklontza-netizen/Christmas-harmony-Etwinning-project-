@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Harmony – Compare our Christmas</title>
+<meta name="claude:search" content="A drag and drop game comparing Christmas in Greece, Italy and Romania. Players move cards about greetings, gifts, food, songs and customs into a three country table. Dark blue page with white cards.">
+<style>
+body{margin:0;min-height:100vh;background:#0b1438;color:#fff;font-family:"Trebuchet MS",Arial,sans-serif;text-align:center;padding:12px;box-sizing:border-box}
+h1{color:#ffd978;margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:760px;margin:0 auto}
+.head{font-weight:bold;font-size:18px;padding:6px}
+.row{grid-column:1/-1;color:#ffd978;text-align:left;margin-top:8px}
+.cell{border:2px dashed #7f8fd0;border-radius:12px;min-height:58px;display:flex;align-items:center;justify-content:center;padding:4px}
+.cell.done{border-style:solid;border-color:#5fd38d}
+.card{background:#fff;color:#14204a;border:3px solid #fff;border-radius:10px;padding:8px;font:bold 15px "Trebuchet MS",Arial,sans-serif;touch-action:none;cursor:grab;overflow-wrap:anywhere}
+.card.sel{border-color:#ffb300}
+.card.drag{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-50%)}
+.card.no{background:#ffd0d0}
+#tray{position:sticky;bottom:0;background:#18245a;border-radius:14px;max-width:760px;margin:12px auto;padding:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button.big{font:bold 18px "Trebuchet MS",Arial,sans-serif;border:0;border-radius:12px;padding:10px 18px;background:#ffd978;color:#14204a}
+a{color:#ffd978}
+</style></head><body>
+<h1>Compare our Christmas</h1>
+<p>Drag each card to the right country. (You can also tap a card, then tap a box.)</p>
+<div class="grid" id="grid"><div class="head">🇬🇷 Greece</div><div class="head">🇮🇹 Italy</div><div class="head">🇷🇴 Romania</div></div>
+<div id="tray"></div>
+<p><a href="https://marklontza-netizen.github.io/Christmas-harmony-Etwinning-project-/" target="_blank" rel="noopener">← All games</a></p>
+<script>
+const C=['gr','it','ro'];
+const ROWS=[['👋 We say',['Kalá Christoúgenna','Buon Natale','Crăciun fericit']],
+['🎁 Who brings presents?',['Saint Basil','La Befana','Moș Crăciun']],
+['🍪 We eat',['Melomakarona','Panettone','Cozonac']],
+['🎶 We sing and hear',['Kálanta','Zampognari','Colinde']],
+['✨ Our custom',['Christmas boat','Presepe','Goat Dance']]];
+const grid=document.getElementById('grid'), tray=document.getElementById('tray');
+let sel=null,left=0;
+function el(cls,text){const d=document.createElement('div');d.className=cls;if(text)d.textContent=text;return d;}
+function build(){
+  [...grid.querySelectorAll('.row,.cell')].forEach(x=>x.remove()); tray.textContent='';
+  const cards=[];
+  ROWS.forEach(([title,vals],r)=>{
+    grid.append(el('row',title));
+    C.forEach((c,i)=>{const box=el('cell');box.dataset.k=r+c;box.onclick=()=>sel&&place(sel,box);grid.append(box);
+      const card=el('card',vals[i]);card.dataset.k=r+c;drag(card);cards.push(card);});
+  });
+  cards.sort(()=>Math.random()-.5).forEach(x=>tray.append(x)); left=cards.length;
+}
+function place(card,box){
+  card.classList.remove('sel');sel=null;
+  if(box.dataset.k!==card.dataset.k){card.classList.add('no');setTimeout(()=>card.classList.remove('no'),700);return;}
+  box.classList.add('done');box.append(card);card.onpointerdown=null;
+  if(--left===0){tray.textContent='';tray.append(el('','🎄 Well done! What is the same? What is different?'));
+    const b=document.createElement('button');b.className='big';b.textContent='Play again';b.onclick=build;tray.append(b);}
+}
+function drag(card){
+  card.onpointerdown=e=>{
+    e.preventDefault();const x0=e.clientX,y0=e.clientY;let ghost=null;
+    const move=m=>{
+      if(!ghost&&Math.hypot(m.clientX-x0,m.clientY-y0)<8)return;
+      if(!ghost){ghost=card.cloneNode(true);ghost.classList.add('drag');document.body.append(ghost);}
+      ghost.style.left=m.clientX+'px';ghost.style.top=m.clientY+'px';
+      if(m.clientY<60)scrollBy(0,-12); if(m.clientY>innerHeight-40)scrollBy(0,12);
+    };
+    const end=u=>{
+      removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+      if(ghost){ghost.remove();const t=document.elementFromPoint(u.clientX,u.clientY),box=t&&t.closest('.cell');if(box&&u.type==='pointerup')place(card,box);}
+      else if(u.type==='pointerup'){if(sel)sel.classList.remove('sel');sel=card;card.classList.add('sel');}
+    };
+    addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  };
+}
+build();
+</script>
+</body></html>
