@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Santa's Sleigh · Έλκηθρο · Slitta · Sania</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff7ec;--card:#ffffff;--tx:#2b2b2b;--red:#c62828;--grn:#2e7d32;--bd:#e3c9a8;--sel:#fde7c8;--sea:#cfe8f7;--land:#f6e7c6}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14231c;--card:#1d3328;--tx:#f4efe6;--red:#ef5350;--grn:#66bb6a;--bd:#3f5c4b;--sel:#2a4a38;--sea:#173247;--land:#3a5a47;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14231c;--card:#1d3328;--tx:#f4efe6;--red:#ef5350;--grn:#66bb6a;--bd:#3f5c4b;--sel:#2a4a38;--sea:#173247;--land:#3a5a47;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Trebuchet MS",Verdana,sans-serif;font-size:18px}
+#app{max-width:640px;margin:0 auto;padding:8px 16px 16px;text-align:center}
+.top{max-width:640px;margin:0 auto;padding:8px 16px 0;text-align:right}
+.top button{margin-left:6px}
+h1{color:var(--red);font-size:1.7rem;margin:.4em 0}
+h2{font-size:1.2rem}
+.bar{background:var(--card);border:2px solid var(--bd);border-radius:12px;padding:8px;font-weight:bold}
+button{font:inherit;background:var(--card);color:var(--tx);border:3px solid var(--bd);border-radius:14px;padding:12px 16px;margin:6px;cursor:pointer;min-width:120px}
+button:hover:not(:disabled){background:var(--sel)}
+button.ok{border-color:var(--grn);background:var(--grn);color:#fff}
+button.no{border-color:var(--red);background:var(--red);color:#fff}
+button.next{background:var(--red);color:#fff;border-color:var(--red)}
+button.small{min-width:0;padding:6px 12px;margin:0}
+button.say{background:var(--sel)}
+#fb{min-height:70px;margin-top:8px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.card{font-size:2rem;height:76px;margin:0;min-width:0;padding:0}
+.big{font-size:3rem}
+.route{font-weight:bold;color:var(--red)}
+.vis{background:var(--card);border:2px dashed var(--bd);border-radius:14px;padding:10px;font-size:1.7rem;line-height:1.4;margin:8px 0;word-break:break-all}
+.cap{font-size:.8rem;font-weight:bold;margin-top:4px;word-break:normal}
+svg.map{width:100%;height:auto;max-height:55vh;display:block;margin:8px auto;border:3px solid var(--bd);border-radius:14px;background:var(--sea)}
+.map .land{fill:var(--land);stroke:var(--bd);stroke-width:1.5}
+.map .cty{cursor:pointer}
+.map .cty:hover .land{fill:var(--sel)}
+.map .cty.ok .land{fill:var(--grn)}
+.map .cty.no .land{fill:var(--red)}
+.map text{fill:var(--tx);font-family:inherit;pointer-events:none}
+.map .cl{font-size:15px;font-weight:bold}
+.map .sm{font-size:9px}
+.map .sea-l{font-size:9px;font-style:italic;opacity:.7}
+.map .tr{fill:none;stroke:var(--red);stroke-width:2.5;stroke-dasharray:5 5;stroke-linecap:round}
+.map #sl,.map .elf{pointer-events:auto;cursor:pointer}
+#app,.top{position:relative;z-index:1}
+.snow{position:fixed;top:-30px;color:#9ec9e8;opacity:.6;pointer-events:none;z-index:0;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) rotate(180deg)}}
+.orn{animation:fadein .6s both}
+@keyframes fadein{from{opacity:0}}
+svg.tree{width:min(100%,340px);height:auto;display:block;margin:0 auto}
+.legend{font-weight:bold;font-size:.95rem;margin:4px 0 8px}
+.pop{position:fixed;pointer-events:none;font-size:28px;z-index:6;animation:rise 1.1s ease-out both}
+@keyframes rise{from{opacity:1}to{transform:translateY(-100px);opacity:0}}
+input{font:inherit;border:3px solid var(--bd);border-radius:10px;padding:8px;background:var(--card);color:var(--tx);max-width:92%;text-align:center}
+details{margin:8px 0}
+summary{cursor:pointer;font-weight:bold}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--red);color:#fff;padding:10px 16px;border-radius:12px;z-index:5;max-width:90%;font-size:.85rem;text-align:center}
+</style>
+</head>
+<body>
+<div class="top"><button class="small" id="lang" aria-label="Language">🌍</button><button class="small" id="mute" aria-label="Sound">🔊</button></div>
+<div id="app"></div>
+<script>
+var app=document.getElementById('app'),lg='el',score=0,level=1,sound=true,ac=null,cur='N',trail=[],bonus=0,asked=0,PAIRS=6,NOTE=[523,587,659,784,880,988,1047,1175];
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function show(s){app.innerHTML=s}
+function f(s,o){if(o)for(var x in o)s=s.split('{'+x+'}').join(o[x]);return s}
+function t(k,o){return f(L[lg][k],o)}
+
+var tree=[],owners=[],cont=false,gameCap=28,dropped=0,CAPS=[13,22,28],treeStart=0,streak=0,ZP={IT:'👼',GR:'⭐',RO:'⛄'},ZR={'👼':'IT','⭐':'GR','⛄':'RO'};
+function tierIdx(){var n=tree.length;return n<13?0:n<22?1:n<28?2:3}
+function atHandoff(){var n=tree.length;return (n===13||n===22)&&owners.length===tierIdx()}
+function star(c,n){for(var i=0;i<n;i++){if(tree.length<gameCap)tree.push(ZP[c]);else dropped++}saveTree()}
+var LET={A:'👼',S:'⭐',N:'⛄'},REV={'👼':'A','⭐':'S','⛄':'N'};
+function chk(x){var a=0;for(var i=0;i<x.length;i++)a+=(i+1)*x.charCodeAt(i);a=a%97;return (a<10?'0':'')+a}
+function makeCode(){var ow=owners.join(''),le=tree.map(function(e){return REV[e]}).join('');return 'XT1-'+ow+'-'+le+'-'+chk(ow+le)}
+function parseCode(v){
+  v=String(v||'').toUpperCase().replace(/\s+/g,'');
+  var m=/^XT1-((?:IT|GR|RO)*)-([ASN]*)-(\d\d)$/.exec(v);
+  if(!m||chk(m[1]+m[2])!==m[3]||m[2].length>28)return null;
+  var o=m[1].match(/../g)||[];
+  if(o.length>3||o.some(function(k,i){return o.indexOf(k)!==i}))return null;
+  return {t:m[2].split('').map(function(l){return LET[l]}),o:o};
+}
+function pickOwner(k){if(owners.length<=tierIdx()&&owners.indexOf(k)<0)owners.push(k);saveTree();cont=false;start()}
+function handoffHtml(w){
+  var i=tree.length===13?0:1;
+  return '<div class="bar">'+t('tfull',{n:i+1,c:L[lg].c[owners[i]]})+'</div><p>'+t('send')+'</p><input id="cd" readonly value="'+makeCode()+'" size="30" onclick="this.select()"><br><button id="cp">'+t('copy')+'</button>'+(w?'<button id="cn">'+t('cont')+'</button>':'');
+}
+function loadHtml(){return '<details><summary>'+t('have')+'</summary><input id="ld" placeholder="XT1-…" size="30"><br><button id="lb">'+t('load')+'</button><p id="lm"></p></details>'}
+function relayEnd(){return (dropped?'<p>'+t('drop')+'</p>':'')+(tree.length>=28?'<h2>'+t('done')+'</h2>':(atHandoff()?handoffHtml(false):''))}
+function bindRelay(){
+  var cp=document.getElementById('cp'),cn=document.getElementById('cn'),lb=document.getElementById('lb');
+  if(cp)cp.onclick=function(){
+    var cd=document.getElementById('cd');cd.select();
+    var ok=function(){toast(t('copied'))};
+    try{navigator.clipboard.writeText(cd.value).then(ok,function(){try{document.execCommand('copy');ok()}catch(e){}})}catch(e){try{document.execCommand('copy');ok()}catch(e2){}}
+  };
+  if(cn)cn.onclick=function(){cont=true;start()};
+  if(lb)lb.onclick=function(){
+    var r=parseCode(document.getElementById('ld').value);
+    if(!r){document.getElementById('lm').textContent=t('badc');sfx('no');return}
+    tree=r.t;owners=r.o;cont=false;saveTree();sfx('ok');start();toast(t('loaded'));
+  };
+}
+function loadTree(){try{var v=JSON.parse(localStorage.getItem('xmasTree2'));if(v&&typeof v.t==='string'){owners=(v.o||[]).filter(function(k){return ZP[k]}).slice(0,3);return v.t.split('').filter(function(l){return LET[l]}).map(function(l){return LET[l]}).slice(0,28)}}catch(e){}return[]}
+function saveTree(){try{localStorage.setItem('xmasTree2',JSON.stringify({t:tree.map(function(e){return REV[e]}).join(''),o:owners}))}catch(e){}}
+function bindNT(){
+  bindRelay();
+  var b=document.getElementById('nt');if(!b)return;
+  b.onclick=function(){
+    if(!b.getAttribute('data-s')){
+      b.setAttribute('data-s','1');b.textContent=t('sure');
+      setTimeout(function(){if(document.body.contains(b)){b.removeAttribute('data-s');b.textContent=t('newt')}},4000);
+    }else{tree=[];owners=[];cont=false;treeStart=0;saveTree();start()}
+  };
+}
+function counts(){var c={IT:0,GR:0,RO:0};tree.forEach(function(e){if(ZR[e])c[ZR[e]]++});return c}
+function low(){var c=counts(),m=Math.min(c.IT,c.GR,c.RO),ties=['IT','GR','RO'].filter(function(k){return c[k]===m});return ties[rnd(0,ties.length-1)]}
+function rstar(n){for(var i=0;i<n;i++)star(low(),1)}
+function burst(x,y,em){
+  for(var i=0;i<6;i++){
+    var d=document.createElement('span');d.className='pop';d.textContent=em;
+    d.style.left=(x+rnd(-45,45))+'px';d.style.top=(y+rnd(-10,10))+'px';d.style.animationDelay=(i*0.06)+'s';
+    document.body.appendChild(d);
+    setTimeout((function(n){return function(){if(n.parentNode)n.parentNode.removeChild(n)}})(d),1500);
+  }
+}
+function combo(fb){
+  bonus++;var c=low();star(c,1);
+  [880,1109,1319,1760].forEach(function(x,i){tone(x,i*0.08,0.25,'triangle',0.12)});
+  fb.textContent+=' '+t('combo')+' '+ZP[c];
+}
+var SLOTS=[];(function(){for(var r=6;r>=0;r--)for(var j=0;j<=r;j++)SLOTS.push([120+(j-r/2)*28,44+r*25])})();
+function treeSvg(){
+  var done=tree.length>=28,k,s='<svg class="tree" viewBox="0 0 240 232" role="img" aria-label="'+t('tree')+'"><polygon points="120,18 12,200 228,200" fill="#2e7d32"/><rect x="105" y="200" width="30" height="26" fill="#8d5a2b"/><line x1="38" y1="156" x2="202" y2="156" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 4"/><line x1="68" y1="106" x2="172" y2="106" stroke="#fff" stroke-opacity=".35" stroke-dasharray="4 4"/>'+(done?'<text class="orn" x="120" y="28" font-size="26" text-anchor="middle" style="fill:initial">🌟</text>':'<text x="120" y="28" font-size="26" text-anchor="middle" fill="#ffd54f" opacity=".6">☆</text>');
+  for(k=0;k<28;k++){
+    var x=SLOTS[k][0],y=SLOTS[k][1];
+    if(k<tree.length)s+='<text'+(k>=treeStart?' class="orn" style="animation-delay:'+((k-treeStart)*0.1)+'s;fill:initial"':' style="fill:initial"')+' x="'+x+'" y="'+(y+7)+'" font-size="20" text-anchor="middle">'+tree[k]+'</text>';
+    else s+='<circle cx="'+x+'" cy="'+y+'" r="3.5" fill="#fff" opacity=".28"/>';
+  }
+  var cnt=counts(),ST=[0,13,22],SZ=[13,9,6];
+  var tl=[0,1,2].map(function(i){var a=Math.max(0,Math.min(SZ[i],tree.length-ST[i]));return '<div class="legend">'+t('tl',{n:i+1,c:owners[i]?L[lg].c[owners[i]]:'🔒',a:a,b:SZ[i]})+(a===SZ[i]?' ✓':'')+'</div>'}).join('');
+  var lgd=['IT','GR','RO'].map(function(c){return ZP[c]+' '+L[lg].c[c]+' ×'+cnt[c]}).join(' · ');
+  return '<h2>🎄 '+t('tree')+'</h2>'+s+'</svg>'+tl+'<div class="legend">'+lgd+'</div>';
+}
+/* ================= ΜΕΤΑΦΡΑΣΕΙΣ / TRANSLATIONS / TRADUZIONI / TŁUMACZENIA ================= */
+var TH=['🎁','🍪','⭐','🔔','🎄','🧸'];
+var L={
+el:{name:'Ελληνικά',
+ snd:'🔊 Ήχος',tree:'Το χριστουγεννιάτικο δέντρο μας',full:'🎉 Το δέντρο γέμισε! Τραβήξτε φωτογραφία και ξεκινήστε νέο δέντρο!',newt:'🌲 Νέο δέντρο',sure:'Σίγουρα; Το δέντρο θα σβηστεί!',newn:'+{n} νέα στολίδια σε αυτό το παιχνίδι!',saved:'Το δέντρο αποθηκεύεται σε αυτή τη συσκευή.',done:'Το δέντρο ολοκληρώθηκε από τρεις χώρες! Μπράβο σε όλους! 🎉',pick:'Ποια χώρα παίζει τώρα;',tfull:'🎉 Το επίπεδο {n} ({c}) γέμισε!',send:'Στείλτε αυτόν τον κωδικό στο επόμενο σχολείο (π.χ. στο TwinSpace ή με email). Εκείνο θα τον επικολλήσει στο παιχνίδι και θα συνεχίσει το δέντρο.',copy:'📋 Αντιγραφή κωδικού',copied:'✓ Ο κωδικός αντιγράφηκε!',cont:'▶ Συνέχεια σε αυτή τη συσκευή',have:'Έχετε κωδικό από άλλο σχολείο;',load:'Φόρτωση',badc:'Ο κωδικός δεν είναι σωστός. Ελέγξτε τον και ξαναδοκιμάστε.',loaded:'✓ Το δέντρο φορτώθηκε!',tl:'Επίπεδο {n} · {c}: {a}/{b}',drop:'Το επίπεδο γέμισε! Μερικά αστέρια δεν χώρεσαν στο δέντρο.',prz:'Έπαθλο για το δέντρο: {p} ({c})',combo:'🔥 3 στη σειρά! +1 έξτρα αστέρι:',pz:'Βρες τα ζευγάρια 👼 ⭐ ⛄: κάθε ένα βάζει έπαθλο στο δέντρο!',mut:'🔇 Σίγαση',title:'Το Έλκηθρο του Άη Βασίλη',
+ intro:'Βοήθησε το έλκηθρο να ταξιδέψει πάνω από τις χώρες! Πέρασε από 3 σταθμούς και μάζεψε αστέρια.<br>Άγγιξε το έλκηθρο, κυνήγησε τα ξωτικά που κρύβονται και άνοιξε τα κουτιά-εκπλήξεις!',
+ lvl:'Διάλεξε επίπεδο:',l1:'⭐ Επίπεδο 1<br>(7-8 ετών)',l2:'⭐⭐ Επίπεδο 2<br>(9-10 ετών)',
+ s1:'Σταθμός 1 · Βρες τη χώρα',s2:'Σταθμός 2 · Μαθηματικά',s3:'Σταθμός 3 · Παιχνίδι μνήμης',
+ tap:'Πάτησε τη σωστή χώρα στον χάρτη!',elf:' Πρόσεξε: κάποιος κρύβεται στον χάρτη! 👀 Πάτα τον για +1 αστέρι!',
+ again:'🔊 Άκου ξανά',hear:'Ο Άη Βασίλης άκουσε «{g}». Πάτησε τη χώρα στον χάρτη!',
+ yes:'🎉 Μπράβο! Το έλκηθρο πετά {to}!',no:'Δεν πειράζει! Η σωστή χώρα είναι: {c}. Το έλκηθρο πετά εκεί!',
+ nx:'Επόμενο ➜',ok:'🎉 Μπράβο! Κερδίζεις ένα αστέρι!',bad:'Δεν πειράζει! Η σωστή απάντηση είναι: {a}',
+ sur:'🎁 Έκπληξη!',box:'Διάλεξε ένα κουτί:',go:'Συνέχισε ➜',
+ trip:'Σταθμός {n} · Ταξίδι {to}',start:'Ξεκίνα τον Σταθμό {n} ➜',fly:'Το έλκηθρο πετά… 🔔',arr:'Φτάσαμε! {c}: «{s}»',
+ listen:'🔊 Άκου',mem:'Βρες τα ζευγάρια στολιδιών!',note:'Κάθε στολίδι παίζει τη δική του νότα 🎵',mv:'Κινήσεις: {n}',
+ end:'Το ταξίδι ολοκληρώθηκε! 🎄',res:'Σωστές απαντήσεις: <b>{s}/{a}</b> · Έξτρα αστέρια: <b>{b}</b> ⭐<br>Σύνολο: <b>{t}</b> αστέρια!',ttl:'Τίτλος: {x}',
+ tt:['Μεγάλος Βοηθός του Άη Βασίλη 🏆','Γενναίο Ξωτικό 🧝','Μαθητευόμενο Ξωτικό 🌟'],
+ chal:'Πρόκληση: πες «Καλά Χριστούγεννα» και στις τρεις γλώσσες!',more:'Παίξε ξανά',nov:'Η συσκευή σου δεν έχει φωνή για αυτή τη γλώσσα ({l}).',
+ map:'Χάρτης με Ιταλία, Ελλάδα και Ρουμανία',np:'Βόρειος Πόλος ❄️',sa:'Αδριατική',si:'Ιόνιο',sk:'Μαύρη Θάλασσα',
+ c:{IT:'Ιταλία',GR:'Ελλάδα',RO:'Ρουμανία'},to:{IT:'στην Ιταλία',GR:'στην Ελλάδα',RO:'στη Ρουμανία'},ct:{IT:'Ρώμη',GR:'Αθήνα',RO:'Βουκουρέστι'},
+ w:['δώρα','μπισκότα','αστέρια','κουδούνια','δεντράκια','παιχνίδια'],
+ m:{add:"Ο Άη Βασίλης έχει {a} {w} και παίρνει άλλα {b}. Πόσα έχει τώρα;",sub:"Ο Άη Βασίλης έχει {a} {w} και μοιράζει τα {b}. Πόσα έμειναν;",mul:"{a} έλκηθρα 🛷 κουβαλούν από {b} {w} το καθένα. Πόσα {w} έχουν όλα μαζί;",add2:"Τα ξωτικά έφτιαξαν {a} {w} το πρωί και {b} το απόγευμα. Πόσα έφτιαξαν συνολικά;",gone:"Τα ξεθωριασμένα φεύγουν!"},
+ bq:["Η καλή μάγισσα Μπεφάνα πετά με τη σκούπα της και φέρνει δώρα στα παιδιά στις 6 Ιανουαρίου. Σε ποια χώρα;","Τρώμε πανετόνε, ένα γλυκό ψωμί με σταφίδες και φρούτα, και στήνουμε φάτνη (presepe). Σε ποια χώρα;","Οι οικογένειες παίζουν τόμπολα, ένα παιχνίδι με αριθμούς, τα βράδια των γιορτών. Σε ποια χώρα;","Στολίζουμε ένα καραβάκι και τρώμε μελομακάρονα και κουραμπιέδες. Σε ποια χώρα;","Τα παιδιά λένε τα κάλαντα με τριγωνάκια, από σπίτι σε σπίτι. Σε ποια χώρα;","Ο Άγιος Βασίλης φέρνει τα δώρα την Πρωτοχρονιά και κόβουμε τη βασιλόπιτα με το φλουρί. Σε ποια χώρα;","Στις 6 Δεκεμβρίου τα παιδιά γυαλίζουν τις μπότες τους και τις βάζουν στο παράθυρο, για να τους αφήσει γλυκά ο Άγιος Νικόλαος (Moș Nicolae). Σε ποια χώρα;","Στο γιορτινό τραπέζι υπάρχουν γεμιστά λάχανα με κιμά (sarmale) και γλυκό ψωμί με καρύδια (cozonac). Σε ποια χώρα;","Την Πρωτοχρονιά άνθρωποι ντύνονται κατσίκα ή αρκούδα και χορεύουν στους δρόμους με μάσκες και κουδούνια. Σε ποια χώρα;"],
+ fn:["🌟 Λαμπερό αστέρι! +2 αστέρια!","⭐ Ένα αστεράκι! +1 αστέρι!","🎅 Ο Άη Βασίλης γελά: «Χο χο χο!» +1 αστέρι!","⛄ Ο χιονάνθρωπος ρωτά: «Μυρίζεις κι εσύ καρότο;» Χα χα χα!","🌨️ Χιονοθύελλα! Πάρε μια βαθιά ανάσα και συνέχισε το ταξίδι!","🇷🇴 Το ήξερες; Στη Ρουμανία ο Άη Βασίλης λέγεται Moș Crăciun, δηλαδή «Γέρος των Χριστουγέννων»! +1 αστέρι","🇮🇹 Το ήξερες; Στην Ιταλία τα παιδιά περιμένουν τη Μπεφάνα στις 6 Ιανουαρίου! +1 αστέρι","🇬🇷 Το ήξερες; Στην Ελλάδα ο Άγιος Βασίλης φέρνει τα δώρα την Πρωτοχρονιά! +1 αστέρι"]},
+en:{name:'English',
+ snd:'🔊 Sound',tree:'Our Christmas tree',full:'🎉 The tree is full! Take a photo and start a new tree!',newt:'🌲 New tree',sure:'Sure? The tree will be cleared!',newn:'+{n} new ornaments this game!',saved:'The tree is saved on this device.',done:'The tree was finished by three countries! Well done, everyone! 🎉',pick:'Which country is playing now?',tfull:'🎉 Level {n} ({c}) is full!',send:'Send this code to the next school (for example on TwinSpace or by email). They paste it into the game and carry on with the tree.',copy:'📋 Copy code',copied:'✓ Code copied!',cont:'▶ Continue on this device',have:'Do you have a code from another school?',load:'Load',badc:'The code is not valid. Please check it and try again.',loaded:'✓ Tree loaded!',tl:'Level {n} · {c}: {a}/{b}',drop:'The level is full! Some stars did not fit on the tree.',prz:'Tree prize: {p} ({c})',combo:'🔥 3 in a row! +1 extra star:',pz:'Find the 👼 ⭐ ⛄ pairs: each one puts a prize on the tree!',mut:'🔇 Muted',title:"Santa’s Sleigh",
+ intro:'Help the sleigh fly over the countries! Visit 3 stops and collect stars.<br>Tap the sleigh, hunt for hidden elves and open the surprise boxes!',
+ lvl:'Choose a level:',l1:'⭐ Level 1<br>(ages 7-8)',l2:'⭐⭐ Level 2<br>(ages 9-10)',
+ s1:'Stop 1 · Find the country',s2:'Stop 2 · Maths',s3:'Stop 3 · Memory game',
+ tap:'Tap the right country on the map!',elf:' Watch out: someone is hiding on the map! 👀 Tap them for +1 star!',
+ again:'🔊 Listen again',hear:'Santa heard “{g}”. Tap the country on the map!',
+ yes:'🎉 Well done! The sleigh flies {to}!',no:'Never mind! The right country is: {c}. The sleigh flies there!',
+ nx:'Next ➜',ok:'🎉 Well done! You win a star!',bad:'Never mind! The right answer is: {a}',
+ sur:'🎁 Surprise!',box:'Pick a box:',go:'Continue ➜',
+ trip:'Stop {n} · Trip {to}',start:'Start stop {n} ➜',fly:'The sleigh is flying… 🔔',arr:'We have arrived! {c}: “{s}”',
+ listen:'🔊 Listen',mem:'Find the matching pairs of decorations!',note:'Each decoration plays its own note 🎵',mv:'Moves: {n}',
+ end:'The journey is complete! 🎄',res:'Correct answers: <b>{s}/{a}</b> · Extra stars: <b>{b}</b> ⭐<br>Total: <b>{t}</b> stars!',ttl:'Title: {x}',
+ tt:['Santa’s Great Helper 🏆','Brave Elf 🧝','Apprentice Elf 🌟'],
+ chal:'Challenge: say “Merry Christmas” in all three languages!',more:'Play again',nov:'Your device has no voice for this language ({l}).',
+ map:'Map with Italy, Greece and Romania',np:'North Pole ❄️',sa:'Adriatic Sea',si:'Ionian Sea',sk:'Black Sea',
+ c:{IT:'Italy',GR:'Greece',RO:'Romania'},to:{IT:'to Italy',GR:'to Greece',RO:'to Romania'},ct:{IT:'Rome',GR:'Athens',RO:'Bucharest'},
+ w:['gifts','cookies','stars','bells','little trees','toys'],
+ m:{add:"Santa has {a} {w} and gets {b} more. How many does he have now?",sub:"Santa has {a} {w} and gives away {b}. How many are left?",mul:"{a} sleighs 🛷 each carry {b} {w}. How many {w} are there altogether?",add2:"The elves made {a} {w} in the morning and {b} in the afternoon. How many did they make altogether?",gone:"The faded ones are leaving!"},
+ bq:["The kind witch La Befana flies on her broom and brings gifts to children on 6 January. Which country?","People eat panettone, a sweet bread with raisins and candied fruit, and set up a nativity scene (presepe). Which country?","Families play tombola, a number game, on holiday evenings. Which country?","People decorate a little boat and eat melomakarona and kourabiedes. Which country?","Children sing carols (kalanda) with triangles, from house to house. Which country?","Saint Basil brings gifts on New Year’s Day and people cut the vasilopita cake with a hidden coin. Which country?","On 6 December children polish their boots and put them in the window so Saint Nicholas (Moș Nicolae) will leave sweets. Which country?","At the festive table there are sarmale, cabbage rolls with meat, and cozonac, a sweet bread with walnuts. Which country?","On New Year’s Day people dress up as a goat or a bear and dance in the streets with masks and bells. Which country?"],
+ fn:["🌟 A shiny star! +2 stars!","⭐ A little star! +1 star!","🎅 Santa laughs: “Ho ho ho!” +1 star!","⛄ The snowman asks: “Can you smell carrots too?” Ha ha ha!","🌨️ A snowstorm! Take a deep breath and keep travelling!","🇷🇴 Did you know? In Romania, Santa is called Moș Crăciun, which means “Old Man Christmas”! +1 star","🇮🇹 Did you know? In Italy, children wait for La Befana on 6 January! +1 star","🇬🇷 Did you know? In Greece, Saint Basil brings the gifts on New Year’s Day! +1 star"]},
+it:{name:'Italiano',
+ snd:'🔊 Audio',tree:'Il nostro albero di Natale',full:'🎉 L’albero è pieno! Fate una foto e iniziate un nuovo albero!',newt:'🌲 Nuovo albero',sure:'Sicuro? L’albero verrà cancellato!',newn:'+{n} nuove decorazioni in questa partita!',saved:'L’albero viene salvato su questo dispositivo.',done:'L’albero è stato completato da tre paesi! Bravi tutti! 🎉',pick:'Quale paese sta giocando adesso?',tfull:'🎉 Il livello {n} ({c}) è pieno!',send:'Inviate questo codice alla scuola successiva (ad esempio su TwinSpace o per email). Lo incollerà nel gioco e continuerà l’albero.',copy:'📋 Copia il codice',copied:'✓ Codice copiato!',cont:'▶ Continua su questo dispositivo',have:'Avete un codice da un’altra scuola?',load:'Carica',badc:'Il codice non è valido. Controllatelo e riprovate.',loaded:'✓ Albero caricato!',tl:'Livello {n} · {c}: {a}/{b}',drop:'Il livello è pieno! Alcune stelle non sono entrate nell’albero.',prz:'Premio per l’albero: {p} ({c})',combo:'🔥 3 di fila! +1 stella extra:',pz:'Trova le coppie 👼 ⭐ ⛄: ognuna mette un premio sull’albero!',mut:'🔇 Muto',title:'La slitta di Babbo Natale',
+ intro:"Aiuta la slitta a viaggiare sopra i paesi! Passa per 3 tappe e raccogli le stelle.<br>Tocca la slitta, cerca gli elfi nascosti e apri le scatole a sorpresa!",
+ lvl:'Scegli il livello:',l1:'⭐ Livello 1<br>(7-8 anni)',l2:'⭐⭐ Livello 2<br>(9-10 anni)',
+ s1:'Tappa 1 · Trova il paese',s2:'Tappa 2 · Matematica',s3:'Tappa 3 · Gioco della memoria',
+ tap:'Tocca il paese giusto sulla mappa!',elf:' Attenzione: qualcuno si nasconde sulla mappa! 👀 Toccalo per +1 stella!',
+ again:'🔊 Ascolta ancora',hear:'Babbo Natale ha sentito «{g}». Tocca il paese sulla mappa!',
+ yes:'🎉 Bravo! La slitta vola {to}!',no:'Non importa! Il paese giusto è: {c}. La slitta vola lì!',
+ nx:'Avanti ➜',ok:'🎉 Bravo! Guadagni una stella!',bad:'Non importa! La risposta giusta è: {a}',
+ sur:'🎁 Sorpresa!',box:'Scegli una scatola:',go:'Continua ➜',
+ trip:'Tappa {n} · Viaggio {to}',start:'Inizia la tappa {n} ➜',fly:'La slitta vola… 🔔',arr:'Siamo arrivati! {c}: «{s}»',
+ listen:'🔊 Ascolta',mem:'Trova le coppie di decorazioni!',note:'Ogni decorazione suona la sua nota 🎵',mv:'Mosse: {n}',
+ end:'Il viaggio è finito! 🎄',res:'Risposte corrette: <b>{s}/{a}</b> · Stelle extra: <b>{b}</b> ⭐<br>Totale: <b>{t}</b> stelle!',ttl:'Titolo: {x}',
+ tt:['Grande Aiutante di Babbo Natale 🏆','Elfo Coraggioso 🧝','Elfo Apprendista 🌟'],
+ chal:'Sfida: di’ «Buon Natale» in tutte e tre le lingue!',more:'Gioca ancora',nov:'Il tuo dispositivo non ha una voce per questa lingua ({l}).',
+ map:'Mappa con Italia, Grecia e Romania',np:'Polo Nord ❄️',sa:'Mar Adriatico',si:'Mar Ionio',sk:'Mar Nero',
+ c:{IT:'Italia',GR:'Grecia',RO:'Romania'},to:{IT:'in Italia',GR:'in Grecia',RO:'in Romania'},ct:{IT:'Roma',GR:'Atene',RO:'Bucarest'},
+ w:['regali','biscotti','stelle','campanelle','alberelli','giocattoli'],qw:['Quanti','Quanti','Quante','Quante','Quanti','Quanti'],
+ m:{add:"Babbo Natale ha {a} {w} e ne prende {b} in più. {q} ne ha adesso?",sub:"Babbo Natale ha {a} {w} e ne regala {b}. {q} ne restano?",mul:"{a} slitte 🛷 portano {b} {w} ciascuna. {q} {w} ci sono in tutto?",add2:"Gli elfi hanno prodotto {a} {w} la mattina e {b} il pomeriggio. {q} {w} sono in tutto?",gone:"Le immagini sbiadite spariscono!"},
+ bq:["La Befana, la strega buona, vola sulla scopa e porta i regali ai bambini il 6 gennaio. In quale paese?","Si mangia il panettone, un dolce con uvetta e canditi, e si fa il presepe. In quale paese?","Le famiglie giocano a tombola, un gioco di numeri, nelle sere di festa. In quale paese?","Si addobba una barchetta e si mangiano melomakarona e kourabiedes. In quale paese?","I bambini cantano i canti natalizi (kalanda) con i triangoli, di casa in casa. In quale paese?","San Basilio porta i regali a Capodanno e si taglia la vasilopita con la moneta nascosta. In quale paese?","Il 6 dicembre i bambini lucidano gli stivali e li mettono alla finestra perché San Nicola (Moș Nicolae) lasci dei dolci. In quale paese?","Sulla tavola di festa ci sono i sarmale, involtini di cavolo con carne, e il cozonac, un dolce con le noci. In quale paese?","A Capodanno la gente si veste da capra o da orso e balla per strada con maschere e campanelli. In quale paese?"],
+ fn:["🌟 Una stella luminosa! +2 stelle!","⭐ Una stellina! +1 stella!","🎅 Babbo Natale ride: «Ho ho ho!» +1 stella!","⛄ Il pupazzo di neve chiede: «Anche tu senti odore di carota?» Ah ah ah!","🌨️ Bufera di neve! Fai un bel respiro e continua il viaggio!","🇷🇴 Lo sapevi? In Romania Babbo Natale si chiama Moș Crăciun, cioè «Vecchio Natale»! +1 stella","🇮🇹 Lo sapevi? In Italia i bambini aspettano la Befana il 6 gennaio! +1 stella","🇬🇷 Lo sapevi? In Grecia San Basilio porta i regali a Capodanno! +1 stella"]},
+ro:{name:'Română',
+ snd:'🔊 Sunet',tree:'Bradul nostru de Crăciun',full:'🎉 Bradul e plin! Faceți o poză și începeți un brad nou!',newt:'🌲 Brad nou',sure:'Sigur? Bradul va fi șters!',newn:'+{n} ornamente noi în acest joc!',saved:'Bradul este salvat pe acest dispozitiv.',done:'Bradul a fost terminat de trei țări! Bravo tuturor! 🎉',pick:'Ce țară joacă acum?',tfull:'🎉 Nivelul {n} ({c}) este plin!',send:'Trimiteți acest cod școlii următoare (de exemplu pe TwinSpace sau prin e-mail). Ei îl lipesc în joc și continuă bradul.',copy:'📋 Copiază codul',copied:'✓ Cod copiat!',cont:'▶ Continuă pe acest dispozitiv',have:'Aveți un cod de la altă școală?',load:'Încarcă',badc:'Codul nu este valid. Verificați-l și încercați din nou.',loaded:'✓ Bradul a fost încărcat!',tl:'Nivelul {n} · {c}: {a}/{b}',drop:'Nivelul este plin! Unele stele nu au încăput în brad.',prz:'Premiu pentru brad: {p} ({c})',combo:'🔥 3 la rând! +1 stea în plus:',pz:'Găsește perechile 👼 ⭐ ⛄: fiecare pune un premiu în brad!',mut:'🔇 Fără sunet',title:'Sania lui Moș Crăciun',
+ intro:'Ajută sania să zboare peste țări! Treci prin 3 opriri și strânge stele.<br>Atinge sania, caută spiridușii ascunși și deschide cutiile-surpriză!',
+ lvl:'Alege nivelul:',l1:'⭐ Nivelul 1<br>(7-8 ani)',l2:'⭐⭐ Nivelul 2<br>(9-10 ani)',
+ s1:'Oprirea 1 · Găsește țara',s2:'Oprirea 2 · Matematică',s3:'Oprirea 3 · Jocul memoriei',
+ tap:'Atinge țara potrivită pe hartă!',elf:' Atenție: cineva se ascunde pe hartă! 👀 Atinge-l pentru +1 stea!',
+ again:'🔊 Ascultă din nou',hear:'Moș Crăciun a auzit „{g}”. Atinge țara pe hartă!',
+ yes:'🎉 Bravo! Sania zboară {to}!',no:'Nu-i nimic! Țara corectă este: {c}. Sania zboară acolo!',
+ nx:'Înainte ➜',ok:'🎉 Bravo! Câștigi o stea!',bad:'Nu-i nimic! Răspunsul corect este: {a}',
+ sur:'🎁 Surpriză!',box:'Alege o cutie:',go:'Continuă ➜',
+ trip:'Oprirea {n} · Călătorie {to}',start:'Începe oprirea {n} ➜',fly:'Sania zboară… 🔔',arr:'Am ajuns! {c}: „{s}”',
+ listen:'🔊 Ascultă',mem:'Găsește perechile de ornamente!',note:'Fiecare ornament cântă nota lui 🎵',mv:'Mutări: {n}',
+ end:'Călătoria s-a încheiat! 🎄',res:'Răspunsuri corecte: <b>{s}/{a}</b> · Stele extra: <b>{b}</b> ⭐<br>Total: <b>{t}</b> stele!',ttl:'Titlu: {x}',
+ tt:['Marele ajutor al lui Moș Crăciun 🏆','Spiriduș curajos 🧝','Spiriduș ucenic 🌟'],
+ chal:'Provocare: spune „Crăciun fericit” în toate cele trei limbi!',more:'Joacă din nou',nov:'Dispozitivul tău nu are o voce pentru această limbă ({l}).',
+ map:'Hartă cu Italia, Grecia și România',np:'Polul Nord ❄️',sa:'Marea Adriatică',si:'Marea Ionică',sk:'Marea Neagră',
+ c:{IT:'Italia',GR:'Grecia',RO:'România'},to:{IT:'în Italia',GR:'în Grecia',RO:'în România'},ct:{IT:'Roma',GR:'Atena',RO:'București'},
+ w:['cadouri','biscuiți','stele','clopoței','brăduți','jucării'],
+ m:{add:"Moș Crăciun are {a}{d} {w} și mai primește {b}. Câte are acum?",sub:"Moș Crăciun are {a}{d} {w} și împarte {b}. Câte au rămas?",mul:"{a} sănii 🛷 duc fiecare câte {b} {w}. Câte {w} sunt în total?",add2:"Spiridușii au făcut dimineața {a}{d} {w}, iar după-amiaza încă {b}. Câte au făcut în total?",gone:"Cele șterse pleacă!"},
+ bq:["Vrăjitoarea cea bună Befana zboară pe mătură și aduce cadouri copiilor pe 6 ianuarie. În ce țară?","Se mănâncă panettone, o pâine dulce cu stafide și fructe confiate, și se face ieslea (presepe). În ce țară?","Familiile joacă tombola, un joc cu numere, în serile de sărbătoare. În ce țară?","Se împodobește o corăbioară și se mănâncă melomakarona și kourabiedes. În ce țară?","Copiii cântă colinde (kalanda) cu triunghiuri, din casă în casă. În ce țară?","Sfântul Vasile aduce cadouri de Anul Nou și se taie vasilopita cu un ban ascuns. În ce țară?","Pe 6 decembrie copiii își lustruiesc ghetele și le pun la fereastră, ca Moș Nicolae să le lase dulciuri. În ce țară?","Pe masa de sărbătoare sunt sarmale, adică rulouri de varză cu carne, și cozonac cu nucă. În ce țară?","De Anul Nou oamenii se îmbracă în capră sau în urs și dansează pe stradă, cu măști și clopoței. În ce țară?"],
+ fn:["🌟 O stea strălucitoare! +2 stele!","⭐ O steluță! +1 stea!","🎅 Moș Crăciun râde: „Ho ho ho!” +1 stea!","⛄ Omul de zăpadă întreabă: „Simți și tu mirosul de morcov?” Ha ha ha!","🌨️ Furtună de zăpadă! Respiră adânc și continuă călătoria!","🇷🇴 Știai? În România, copiii își lustruiesc ghetele pe 6 decembrie pentru Moș Nicolae! +1 stea","🇮🇹 Știai? În Italia, copiii o așteaptă pe Befana pe 6 ianuarie! +1 stea","🇬🇷 Știai? În Grecia, Sfântul Vasile aduce cadourile de Anul Nou! +1 stea"]}
+};
+var BANK=[{a:'IT',say:'Buon Natale',lang:'it-IT',h:1},{a:'GR',say:'Καλά Χριστούγεννα',lang:'el-GR',h:1},{a:'RO',say:'Crăciun fericit',lang:'ro-RO',h:1},{a:'IT'},{a:'IT'},{a:'IT'},{a:'GR'},{a:'GR'},{a:'GR'},{a:'RO'},{a:'RO'},{a:'RO'}];
+var FUNM=[{s:2},{s:1},{s:1,say:'Ho ho ho!'},{s:0},{s:0},{s:1},{s:1},{s:1}];
+var INFO={IT:{say:'Buon Natale',lang:'it-IT'},GR:{say:'Καλά Χριστούγεννα',lang:'el-GR'},RO:{say:'Crăciun fericit',lang:'ro-RO'}};
+
+/* ---------- Χιόνι ---------- */
+if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){
+  for(var sn=0;sn<22;sn++){var fl=document.createElement('span');fl.className='snow';fl.textContent='❄';fl.style.left=rnd(0,98)+'%';fl.style.fontSize=rnd(10,22)+'px';fl.style.animationDuration=rnd(8,18)+'s';fl.style.animationDelay='-'+rnd(0,18)+'s';document.body.appendChild(fl)}
+}
+app.addEventListener('click',function(e){if(e.target&&e.target.id==='sl'){[1319,1568,1760,2093].forEach(function(f,i){tone(f,i*0.1,0.25,'sine',0.1)});say('Ho ho ho!','en-US')}});
+
+/* ---------- Ήχος ---------- */
+function ctx(){
+  if(!ac){var C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}
+  if(ac&&ac.state==='suspended')ac.resume();
+  return ac;
+}
+function tone(fr,tm,d,type,v){
+  var c=ctx();if(!c||!sound)return;
+  var o=c.createOscillator(),g=c.createGain(),s=c.currentTime+tm;
+  o.type=type||'sine';o.frequency.value=fr;
+  g.gain.setValueAtTime(0.0001,s);
+  g.gain.exponentialRampToValueAtTime(v||0.15,s+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,s+d);
+  o.connect(g);g.connect(c.destination);o.start(s);o.stop(s+d+0.05);
+}
+function sfx(k){
+  if(k==='ok'){[523,659,784,1047].forEach(function(x,i){tone(x,i*0.09,0.3,'triangle')})}
+  else if(k==='no'){tone(220,0,0.25,'sawtooth',0.07);tone(165,0.22,0.35,'sawtooth',0.07)}
+  else if(k==='flip'){tone(700,0,0.08,'square',0.04)}
+  else if(k==='match'){tone(880,0,0.15,'triangle');tone(1175,0.12,0.3,'triangle')}
+  else if(k==='fly'){[1319,1568,1319,1760,1568,2093].forEach(function(x,i){tone(x,i*0.18,0.25,'sine',0.07)})}
+  else if(k==='win'){
+    var n=[[659,.2],[659,.2],[659,.4],[659,.2],[659,.2],[659,.4],[659,.2],[784,.2],[523,.3],[587,.1],[659,.7]],tt=0;
+    n.forEach(function(x){tone(x[0],tt,x[1]+0.15,'triangle',0.18);tone(x[0]*2,tt,0.1,'sine',0.04);tt+=x[1]+0.03});
+  }
+}
+function toast(m){
+  var d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);
+  setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},4500);
+}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+function say(text,lang,force){
+  if(!window.speechSynthesis||(!sound&&!force))return;
+  var vs=speechSynthesis.getVoices(),pre=lang.slice(0,2).toLowerCase(),v=null,i;
+  for(i=0;i<vs.length;i++){if(vs[i].lang.replace('_','-').toLowerCase()===lang.toLowerCase()){v=vs[i];break}}
+  if(!v)for(i=0;i<vs.length;i++){if(vs[i].lang.slice(0,2).toLowerCase()===pre){v=vs[i];break}}
+  if(vs.length&&!v&&force)toast(t('nov',{l:lang}));
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=0.85;if(v)u.voice=v;
+  setTimeout(function(){speechSynthesis.speak(u)},80);
+}
+document.getElementById('mute').onclick=function(){
+  sound=!sound;this.textContent=sound?t('snd'):t('mut');
+  if(!sound&&window.speechSynthesis)speechSynthesis.cancel();else sfx('match');
+};
+document.getElementById('lang').onclick=function(){langScreen()};
+
+/* ---------- Γλώσσα ---------- */
+function langScreen(){
+  var h='<div class="big">🎅🛷</div><h2>Γλώσσα · Language · Lingua · Język</h2>';
+  for(var k in L)h+='<button onclick="setLang(\''+k+'\')">'+L[k].name+'</button>';
+  show(h);
+}
+function setLang(l){
+  lg=l;document.documentElement.lang=l;
+  try{if(location.hash.slice(1)!==l)location.hash=l}catch(e){}
+  document.getElementById('mute').textContent=sound?t('snd'):t('mut');
+  document.title=t('title');
+  start();
+}
+window.onhashchange=function(){var h=location.hash.slice(1);if(L[h]&&h!==lg)setLang(h)};
+
+/* ---------- Χάρτης ---------- */
+var P={N:[30,75],IT:[105,169],GR:[262,216],RO:[295,139]};
+function ctrl(a,b){var dx=b[0]-a[0],dy=b[1]-a[1];return [(a[0]+b[0])/2-dy*0.25,(a[1]+b[1])/2+dx*0.25]}
+function qb(a,b,tm){var c=ctrl(a,b),u=1-tm;return [u*u*a[0]+2*u*tm*c[0]+tm*tm*b[0],u*u*a[1]+2*u*tm*c[1]+tm*tm*b[1]]}
+function mapSvg(){
+  var old=trail.map(function(l){var a=P[l[0]],b=P[l[1]],c=ctrl(a,b);return '<path class="tr" d="M'+a[0]+' '+a[1]+' Q'+c[0]+' '+c[1]+' '+b[0]+' '+b[1]+'"/>'}).join('');
+  var p=P[cur],c=L[lg].c,ct=L[lg].ct;
+  return '<svg class="map" viewBox="0 60 360 215" role="img" aria-label="'+t('map')+'">'
+  +'<text class="sea-l" x="10" y="84">'+t('np')+'</text>'
+  +'<text class="sea-l" x="168" y="150" text-anchor="middle">'+t('sa')+'</text><text class="sea-l" x="182" y="240" text-anchor="middle">'+t('si')+'</text><text class="sea-l" x="332" y="172" text-anchor="middle">'+t('sk')+'</text>'
+  +'<g class="cty" data-n="RO"><path class="land" d="M251 97L279 100L294 93L304 93L316 106L325 114L323 125L335 130L346 130L344 137L332 146L330 147L308 143L294 148L273 147L251 146L246 139L230 134L214 128L218 119L230 116L237 108L244 101Z"/><text class="cl" x="280" y="119" text-anchor="middle">'+c.RO+'</text></g>'
+  +'<g class="cty" data-n="IT"><path class="land" d="M25 131L28 120L56 114L77 110L105 113L122 114L120 124L102 128L104 142L120 150L129 163L154 169L189 190L171 187L162 194L169 204L161 211L150 216L151 198L148 191L133 184L112 176L87 163L77 154L67 143L49 139L35 146L28 143Z"/><path class="land" d="M105 216L148 214L141 233L106 224Z"/><text class="cl" x="62" y="196" text-anchor="middle">'+c.IT+'</text></g>'
+  +'<g class="cty" data-n="GR"><path class="land" d="M211 196L221 181L245 178L294 173L294 181L273 182L259 188L246 187L253 203L266 214L266 220L255 217L253 233L244 234L234 229L227 220L231 212L221 205L214 199Z"/><path class="land" d="M259 248L294 247L294 251L259 252Z"/><text class="cl" x="284" y="205" text-anchor="middle">'+c.GR+'</text></g>'
+  +'<circle cx="105" cy="169" r="3" fill="#c62828"/><text class="sm" x="109" y="178">'+ct.IT+'</text>'
+  +'<circle cx="262" cy="216" r="3" fill="#c62828"/><text class="sm" x="236" y="244">'+ct.GR+'</text>'
+  +'<circle cx="295" cy="139" r="3" fill="#c62828"/><text class="sm" x="299" y="136">'+ct.RO+'</text>'
+  +old+'<path id="tr" class="tr" d=""/>'
+  +'<text id="sl" x="'+p[0]+'" y="'+(p[1]+8)+'" font-size="24" text-anchor="middle" style="fill:initial">🛷</text></svg>';
+}
+function fly(to,dur,cb){
+  var from=cur;
+  if(from===to){
+    var c0=P[from],sl0=document.getElementById('sl'),t1=null;sfx('match');
+    (function lp(ts){
+      if(!document.body.contains(sl0))return;
+      if(!t1)t1=ts;
+      var u=Math.min(1,(ts-t1)/900),th=u*2*Math.PI;
+      sl0.setAttribute('x',c0[0]+16*Math.sin(th));sl0.setAttribute('y',c0[1]-8+16*Math.cos(th));
+      if(u<1)requestAnimationFrame(lp);else cb();
+    })(performance.now());
+    return;
+  }
+  var a=P[from],b=P[to],t0=null,pts='M'+a[0]+' '+a[1],tr=document.getElementById('tr'),sl=document.getElementById('sl');
+  sfx('fly');
+  function step(ts){
+    if(!document.body.contains(sl))return;
+    if(!t0)t0=ts;
+    var tm=Math.min(1,(ts-t0)/dur),e=tm<.5?2*tm*tm:1-Math.pow(-2*tm+2,2)/2,p=qb(a,b,e);
+    pts+=' L'+p[0].toFixed(1)+' '+p[1].toFixed(1);
+    tr.setAttribute('d',pts);sl.setAttribute('x',p[0]);sl.setAttribute('y',p[1]+8);
+    if(tm<1)requestAnimationFrame(step);else{trail.push([from,to]);cur=to;cb()}
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- Έκπληξη ---------- */
+function surprise(next){
+  show('<h1>'+t('sur')+'</h1><p>'+t('box')+'</p><div class="grid" style="grid-template-columns:repeat(3,1fr)" id="bx"></div><div id="fb"></div><div id="tw">'+treeSvg()+'</div>');
+  var bx=document.getElementById('bx'),fb=document.getElementById('fb'),picked=false;
+  for(var i=0;i<3;i++){
+    var b=document.createElement('button');b.className='card';b.textContent='🎁';
+    b.onclick=function(){
+      if(picked)return;picked=true;
+      var k=rnd(0,FUNM.length-1),m=FUNM[k];
+      this.textContent='✨';this.classList.add('ok');
+      Array.prototype.forEach.call(bx.children,function(x){x.disabled=true});
+      bonus+=m.s;rstar(m.s);document.getElementById('tw').innerHTML=treeSvg();sfx(m.s?'ok':'match');if(m.say)say(m.say,'en-US');
+      fb.textContent=L[lg].fn[k];
+      var n=document.createElement('button');n.className='next';n.textContent=t('go');n.onclick=next;
+      fb.appendChild(document.createElement('br'));fb.appendChild(n);
+    };
+    bx.appendChild(b);
+  }
+}
+function travel(to,n,cb){surprise(function(){travel0(to,n,cb)})}
+function travel0(to,n,cb){
+  show('<div class="bar">'+t('trip',{n:n,to:L[lg].to[to]})+'</div>'+mapSvg()+'<div id="fb">'+t('fly')+'</div>');
+  fly(to,2800,function(){
+    var i=INFO[to],fb=document.getElementById('fb');
+    sfx('match');say(i.say,i.lang);
+    fb.innerHTML=t('arr',{c:L[lg].c[to],s:i.say})+'<br>';
+    var b=document.createElement('button');b.className='next';b.textContent=t('start',{n:n});b.onclick=cb;fb.appendChild(b);
+    var s=document.createElement('button');s.className='say';s.textContent=t('listen');s.onclick=function(){say(i.say,i.lang,true)};fb.appendChild(s);
+  });
+}
+
+/* ---------- Αρχή ---------- */
+function start(){
+  score=0;cur='N';trail=[];treeStart=tree.length;
+  var c=L[lg].c,n=tree.length,ti=tierIdx();
+  var h='<h1>🎅 '+t('title')+'</h1><p class="route">'+c.IT+' ➜ '+c.GR+' ➜ '+c.RO+'</p>'+mapSvg()+'<p>'+t('intro')+'</p>';
+  if(n>=28)h+='<h2>'+t('done')+'</h2>';
+  else if(atHandoff()&&!cont)h+=handoffHtml(true);
+  else if(ti<3&&owners.length<=ti){
+    h+='<h2>'+t('pick')+'</h2>';
+    ['IT','GR','RO'].forEach(function(k){if(owners.indexOf(k)<0)h+='<button onclick="pickOwner(\''+k+'\')">'+ZP[k]+' '+c[k]+'</button>'});
+  }else h+='<p>'+t('lvl')+'</p><button onclick="go(1)">'+t('l1')+'</button><button onclick="go(2)">'+t('l2')+'</button>';
+  h+=(n?'<hr>'+treeSvg()+'<p>'+t('saved')+'</p>':'')+loadHtml()+((n||owners.length)?'<br><button id="nt">'+t('newt')+'</button>':'');
+  show(h);bindNT();
+}
+function go(l){
+  ctx();level=l;score=0;bonus=0;asked=0;cur='N';trail=[];treeStart=tree.length;gameCap=CAPS[Math.min(tierIdx(),2)];dropped=0;cont=false;streak=0;sfx('flip');
+  mapQuiz(countryQs(),0,function(){
+    travel('GR',2,function(){
+      quiz(mathQs(),0,t('s2'),function(){
+        travel('RO',3,memory);
+      });
+    });
+  });
+}
+function opts(ans,pool){
+  var o=[String(ans)];pool=shuffle(pool);
+  for(var i=0;i<pool.length&&o.length<4;i++){if(o.indexOf(String(pool[i]))<0)o.push(String(pool[i]))}
+  return shuffle(o);
+}
+
+/* ---------- Σταθμός 1 ---------- */
+function countryQs(){
+  var all=BANK.map(function(b,i){return {a:b.a,say:b.say,lang:b.lang,txt:b.h?t('hear',{g:b.say}):L[lg].bq[i-3]}}),out=[];
+  ['IT','GR','RO'].forEach(function(k){out=out.concat(shuffle(all.filter(function(x){return x.a===k})).slice(0,2))});
+  return shuffle(out);
+}
+function spawnElf(){
+  if(Math.random()<0.3)return false;
+  var svg=document.querySelector('svg.map');if(!svg)return false;
+  var el=document.createElementNS('http://www.w3.org/2000/svg','text');
+  el.setAttribute('x',rnd(25,295));el.setAttribute('y',rnd(70,250));el.setAttribute('font-size','24');el.setAttribute('text-anchor','middle');
+  el.setAttribute('class','elf');el.style.fill='initial';el.textContent=['🧝','🎅','🦌','🧸'][rnd(0,3)];
+  el.onclick=function(){bonus++;rstar(1);sfx('ok');el.textContent='✨+1';el.onclick=null;setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},600)};
+  svg.appendChild(el);
+  setTimeout(function(){if(el.parentNode&&el.textContent!=='✨+1')el.parentNode.removeChild(el)},6000);
+  return true;
+}
+function mapQuiz(qs,i,next){
+  if(i>=qs.length){next();return}
+  var q=qs[i],done=false;
+  show('<div class="bar">'+t('s1')+' · '+(i+1)+'/'+qs.length+' · ⭐ '+score+'</div><h2>'+q.txt+'</h2>'+(q.say?'<button class="say" id="sp">'+t('again')+'</button>':'')+mapSvg()+'<div id="fb">'+t('tap')+'</div>');
+  var fb=document.getElementById('fb');if(spawnElf())fb.textContent+=t('elf');
+  if(q.say){document.getElementById('sp').onclick=function(){say(q.say,q.lang,true)};say(q.say,q.lang)}
+  Array.prototype.forEach.call(document.querySelectorAll('.cty'),function(g){
+    g.onclick=function(ev){
+      if(done)return;done=true;asked++;
+      var right=g.getAttribute('data-n')===q.a;
+      Array.prototype.forEach.call(document.querySelectorAll('.cty'),function(x){if(x.getAttribute('data-n')===q.a)x.classList.add('ok')});
+      if(right){score++;star(q.a,1);sfx('ok');burst(ev.clientX,ev.clientY,ZP[q.a]);fb.textContent=t('yes',{to:L[lg].to[q.a]});streak++;if(streak%3===0)combo(fb)}
+      else{g.classList.add('no');sfx('no');streak=0;fb.textContent=t('no',{c:L[lg].c[q.a]})}
+      fly(q.a,1600,function(){
+        var n=document.createElement('button');n.textContent=t('nx');n.className='next';
+        n.onclick=function(){mapQuiz(qs,i+1,next)};
+        fb.appendChild(document.createElement('br'));fb.appendChild(n);
+      });
+    };
+  });
+}
+
+/* ---------- Σταθμός 2 ---------- */
+function dd(n){return lg==='ro'&&(n%100>19||n%100===0)?' de':''}
+function rep(e,n){var s='';for(var i=0;i<n;i++)s+=e;return s}
+function tens(e,n){return rep('📦',Math.floor(n/10))+rep(e,n%10)}
+function mathQs(){
+  var qs=[],M=L[lg].m,cs=shuffle(['IT','GR','RO','IT','GR','RO']);
+  for(var i=0;i<6;i++){
+    var q,ans,a,b,vis,k=rnd(0,TH.length-1),e=TH[k],w=L[lg].w[k],qw=L[lg].qw?L[lg].qw[k]:'';
+    if(level===1){
+      if(i%2===0){a=rnd(3,12);b=rnd(2,20-a);ans=a+b;q=f(M.add,{a:a,b:b,w:w,q:qw,d:dd(a)});vis=rep(e,a)+' ➕ '+rep(e,b)}
+      else{a=rnd(8,20);b=rnd(2,a-1);ans=a-b;q=f(M.sub,{a:a,b:b,w:w,q:qw,d:dd(a)});vis='<span style="opacity:.25">'+rep(e,b)+'</span>'+rep(e,a-b)+'<div class="cap">'+M.gone+'</div>'}
+    }else{
+      if(i%2===0){a=rnd(2,5);b=[2,5,10][rnd(0,2)];ans=a*b;q=f(M.mul,{a:a,b:b,w:w,q:qw,d:dd(a)});vis='';for(var r=0;r<a;r++)vis+='<div>🛷 '+rep(e,b)+'</div>'}
+      else{a=rnd(20,60);b=rnd(11,35);ans=a+b;q=f(M.add2,{a:a,b:b,w:w,q:qw,d:dd(a)});vis=tens(e,a)+' ➕ '+tens(e,b)+'<div class="cap">📦 = 10 '+w+'</div>'}
+    }
+    var pool=[ans+1,ans-1,ans+2,ans-2,ans+10,ans-10,ans+5].filter(function(n){return n>0});
+    qs.push({q:q,c:cs[i],vis:vis,ans:String(ans),opts:opts(ans,pool)});
+  }
+  return qs;
+}
+function quiz(qs,i,title,next){
+  if(i>=qs.length){next();return}
+  var q=qs[i];
+  show('<div class="bar">'+title+' · '+(i+1)+'/'+qs.length+' · ⭐ '+score+'</div>'+(q.c?'<div class="legend">'+t('prz',{p:ZP[q.c],c:L[lg].c[q.c]})+'</div>':'')+'<h2>'+q.q+'</h2>'+(q.vis?'<div class="vis">'+q.vis+'</div>':'')+'<div id="o"></div><div id="fb"></div>');
+  var o=document.getElementById('o'),fb=document.getElementById('fb');
+  q.opts.forEach(function(x){
+    var b=document.createElement('button');b.textContent=x;
+    b.onclick=function(){
+      asked++;Array.prototype.forEach.call(o.children,function(y){y.disabled=true;if(y.textContent===q.ans)y.classList.add('ok')});
+      if(x===q.ans){score++;star(q.c,1);sfx('ok');var rc=b.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top,ZP[q.c]);fb.textContent=t('ok');streak++;if(streak%3===0)combo(fb)}
+      else{b.classList.add('no');sfx('no');streak=0;fb.textContent=t('bad',{a:q.ans})}
+      var n=document.createElement('button');n.textContent=t('nx');n.className='next';
+      n.onclick=function(){quiz(qs,i+1,title,next)};
+      fb.appendChild(document.createElement('br'));fb.appendChild(n);
+    };
+    o.appendChild(b);
+  });
+}
+
+/* ---------- Σταθμός 3 ---------- */
+function memory(){
+  var all=['👼','⭐','⛄','🎄','🎁','🔔','🦌','🍪'],sym=all.slice(0,level===1?6:8),cards=shuffle(sym.concat(sym)),open=[],found=0,moves=0,lock=false;PAIRS=sym.length;
+  show('<div class="bar">'+t('s3')+' · ⭐ '+score+'</div><h2>'+t('mem')+'</h2><p>'+t('note')+'<br>'+t('pz')+'</p><div class="grid" id="g"></div><div id="fb">'+t('mv',{n:0})+'</div><div id="tw">'+treeSvg()+'</div>');
+  var g=document.getElementById('g'),fb=document.getElementById('fb');
+  cards.forEach(function(s){
+    var b=document.createElement('button');b.className='card';b.textContent='❄️';
+    b.onclick=function(){
+      if(lock||b.disabled||open.indexOf(b)>=0)return;
+      b.textContent=s;open.push(b);tone(NOTE[all.indexOf(s)],0,0.3,'triangle',0.12);
+      if(open.length===2){
+        moves++;fb.textContent=t('mv',{n:moves});lock=true;
+        var x=open[0],y=open[1];
+        if(x.textContent===y.textContent){
+          x.disabled=y.disabled=true;x.classList.add('ok');y.classList.add('ok');open=[];lock=false;found++;sfx('match');var pc=ZR[x.textContent];if(pc){bonus++;star(pc,1);var rc=x.getBoundingClientRect();burst(rc.left+rc.width/2,rc.top,ZP[pc]);document.getElementById('tw').innerHTML=treeSvg();fb.textContent=t('mv',{n:moves})+' · '+ZP[pc]+' +1 '+L[lg].c[pc]}
+          if(found===PAIRS)setTimeout(function(){end(moves)},800);
+        }else setTimeout(function(){x.textContent=y.textContent='❄️';open=[];lock=false},800);
+      }
+    };
+    g.appendChild(b);
+  });
+}
+
+function end(moves){
+  var mg=moves<=PAIRS+4?3:(moves<=PAIRS+8?1:0);bonus+=mg;rstar(mg);
+  var r=score/asked,T=L[lg].tt,title=r>=0.85?T[0]:(r>=0.55?T[1]:T[2]);
+  sfx('win');
+  show('<h1>'+t('end')+'</h1>'+treeSvg()+mapSvg()+'<p>'+t('res',{s:score,a:asked,b:bonus,t:score+bonus})+'</p><p>'+t('newn',{n:tree.length-treeStart})+'</p>'+relayEnd()+'<h2>'+t('ttl',{x:title})+'</h2><p>'+t('chal')+'</p><button class="say" id="s1">🇮🇹 Buon Natale</button><button class="say" id="s2">🇬🇷 Καλά Χριστούγεννα</button><button class="say" id="s3">🇷🇴 Crăciun fericit</button><br><button class="next" onclick="start()">'+t('more')+'</button><p>'+t('saved')+'</p><button id="nt">'+t('newt')+'</button>');bindNT();
+  document.getElementById('s1').onclick=function(){say('Buon Natale','it-IT',true)};
+  document.getElementById('s2').onclick=function(){say('Καλά Χριστούγεννα','el-GR',true)};
+  document.getElementById('s3').onclick=function(){say('Crăciun fericit','ro-RO',true)};
+}
+
+tree=loadTree();treeStart=tree.length;
+var h0=(location.hash||'').slice(1);
+if(L[h0])setLang(h0);else langScreen();
+</script>
+</body>
+</html>

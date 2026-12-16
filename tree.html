@@ -1,0 +1,2283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Our Shared Musical Tree</title>
+    <style>
+        /* =====================================================================
+           1. BASE & RESET STYLES (100% Standalone, Zero External Dependencies)
+           ===================================================================== */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100dvh;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at 50% 22%, #1e355e 0%, #0b1324 62%, #050811 100%);
+            color: #f8fafc;
+            overflow: hidden;
+        }
+
+        /* =====================================================================
+           2. SKY STARS, SNOWFALL & ~25-SECOND FIREWORKS CANVAS
+           ===================================================================== */
+        .night-stars {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(1.5px 1.5px at 7% 10%, #ffffff 50%, transparent 100%),
+                radial-gradient(2px 2px at 22% 7%, #fef08a 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 41% 14%, #e2e8f0 50%, transparent 100%),
+                radial-gradient(2px 2px at 66% 8%, #ffffff 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 86% 16%, #fde68a 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 14% 28%, #ffffff 50%, transparent 100%),
+                radial-gradient(2px 2px at 55% 22%, #fef9c3 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 93% 31%, #ffffff 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 6% 48%, #e2e8f0 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 80% 45%, #ffffff 50%, transparent 100%);
+            opacity: 0.85;
+            animation: twinkleStars 4.5s ease-in-out infinite alternate;
+        }
+
+        .gentle-snow {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image:
+                radial-gradient(2px 2px at 18% 20%, rgba(255, 255, 255, 0.45) 50%, transparent 100%),
+                radial-gradient(2.5px 2.5px at 62% 45%, rgba(255, 255, 255, 0.35) 50%, transparent 100%),
+                radial-gradient(2px 2px at 84% 75%, rgba(255, 255, 255, 0.4) 50%, transparent 100%),
+                radial-gradient(1.5px 1.5px at 36% 82%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+            background-size: 260px 260px;
+            animation: snowDrift 18s linear infinite;
+        }
+
+        #fireworks-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 45;
+            display: none;
+        }
+
+        #fireworks-canvas.active {
+            display: block;
+        }
+
+        @keyframes twinkleStars {
+            0% { opacity: 0.55; }
+            100% { opacity: 0.95; }
+        }
+
+        @keyframes snowDrift {
+            0% { background-position: 0 0; }
+            100% { background-position: 36px 260px; }
+        }
+
+        /* =====================================================================
+           3. MAIN APPLICATION LAYOUT
+           ===================================================================== */
+        .app-shell {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .top-header {
+            flex-shrink: 0;
+            background: rgba(7, 11, 22, 0.93);
+            border-bottom: 1px solid rgba(251, 191, 36, 0.25);
+            padding: 6px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .header-main-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .app-title-block h1 {
+            font-size: 16px;
+            font-weight: 800;
+            color: #fcd34d;
+            line-height: 1.15;
+            text-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
+        }
+
+        .app-title-block p {
+            font-size: 10px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .stat-chip {
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(251, 191, 36, 0.48);
+            color: #fef08a;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .btn-action-melody {
+            background: linear-gradient(135deg, #fde047 0%, #f59e0b 60%, #ea580c 100%);
+            color: #1c1004;
+            border: none;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.35);
+            transition: transform 0.12s ease;
+        }
+
+        .btn-action-melody:active {
+            transform: scale(0.95);
+        }
+
+        .btn-action-finale {
+            background: linear-gradient(135deg, #f43f5e 0%, #a855f7 55%, #38bdf8 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(168, 85, 247, 0.45);
+            transition: transform 0.12s ease;
+        }
+
+        .btn-action-finale:active {
+            transform: scale(0.95);
+        }
+
+        .btn-action-reset {
+            background: rgba(30, 41, 59, 0.92);
+            color: #fca5a5;
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            border-radius: 999px;
+            padding: 5px 9px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        .btn-action-reset:active {
+            transform: scale(0.95);
+        }
+
+        /* =====================================================================
+           4. RELAY CLASS PROGRESS STRIP (7 Levels / Classes)
+           ===================================================================== */
+        .relay-strip {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            padding-bottom: 1px;
+            scrollbar-width: none;
+        }
+
+        .relay-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .class-pill {
+            flex-shrink: 0;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #cbd5e1;
+            border-radius: 999px;
+            padding: 3px 8px;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.15s ease;
+        }
+
+        .class-pill.is-active {
+            background: rgba(251, 191, 36, 0.24);
+            border-color: #fbbf24;
+            color: #fef08a;
+        }
+
+        .class-pill.is-done {
+            border-color: rgba(74, 222, 128, 0.65);
+            color: #bbf7d0;
+        }
+
+        .class-pill .pill-ratio {
+            background: rgba(15, 23, 42, 0.85);
+            color: #fde68a;
+            border-radius: 999px;
+            padding: 1px 5px;
+            font-size: 9.5px;
+            font-weight: 800;
+        }
+
+        /* =====================================================================
+           5. ACTIVE CLASS LEVEL & CODE ACCESS BAR
+           ===================================================================== */
+        .class-access-bar {
+            flex-shrink: 0;
+            background: rgba(15, 23, 42, 0.88);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 5px 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-size: 11px;
+        }
+
+        .class-summary {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .level-badge {
+            background: rgba(56, 189, 248, 0.18);
+            border: 1px solid rgba(125, 211, 252, 0.5);
+            color: #bae6fd;
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .lock-tag {
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .lock-tag.unlocked {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(74, 222, 128, 0.6);
+            color: #86efac;
+        }
+
+        .lock-tag.locked {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(248, 113, 113, 0.6);
+            color: #fca5a5;
+        }
+
+        .access-btns {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .btn-code-modal {
+            background: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-coord-modal {
+            background: rgba(168, 85, 247, 0.22);
+            color: #e9d5ff;
+            border: 1px solid rgba(192, 132, 252, 0.55);
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 10.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* =====================================================================
+           6. 7-LEVEL WIDE TREE STAGE, ILLUMINATED BASE & "HAPPY NEW YEAR" LETTERS
+           ===================================================================== */
+        .tree-stage {
+            position: relative;
+            flex-grow: 1;
+            min-height: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3px 4px 2px;
+            overflow: hidden;
+            gap: 3px;
+        }
+
+        .tree-frame {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            max-width: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tree-svg {
+            width: 100%;
+            height: 100%;
+            max-width: 520px;
+            overflow: visible;
+            cursor: pointer;
+            filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.72));
+            transition: filter 0.4s ease;
+        }
+
+        .tree-svg.finale-mode {
+            filter: drop-shadow(0 0 28px rgba(253, 224, 71, 0.9)) drop-shadow(0 0 54px rgba(244, 63, 94, 0.58));
+        }
+
+        /* Horizontal Level Guides on Tree */
+        .level-guide-line {
+            stroke: rgba(254, 240, 138, 0.14);
+            stroke-width: 1;
+            stroke-dasharray: 4 4;
+            transition: stroke 0.25s ease, opacity 0.25s ease;
+        }
+
+        .level-guide-line.active-level {
+            stroke: rgba(253, 224, 71, 0.65);
+            stroke-width: 1.6;
+        }
+
+        /* Illuminated Tree Base */
+        .base-halo {
+            opacity: 0.14;
+            transition: opacity 0.45s ease;
+        }
+
+        .base-halo.lit-mid {
+            opacity: 0.58;
+        }
+
+        .base-halo.lit-high,
+        .base-halo.lit-finale {
+            opacity: 1;
+            animation: basePulse 1.5s ease-in-out infinite alternate;
+        }
+
+        .base-lantern {
+            opacity: 0.22;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .base-lantern.lit {
+            opacity: 1;
+            filter: drop-shadow(0 0 8px #fde047);
+        }
+
+        @keyframes basePulse {
+            0% { opacity: 0.75; }
+            100% { opacity: 1; }
+        }
+
+        .top-star {
+            transform-origin: 220px 32px;
+            transition: filter 0.4s ease, transform 0.4s ease;
+        }
+
+        .top-star.glow-1 {
+            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.65));
+        }
+
+        .top-star.glow-2 {
+            filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 32px rgba(245, 158, 11, 0.7));
+            animation: starSpinPulse 2.2s ease-in-out infinite alternate;
+        }
+
+        .top-star.glow-3 {
+            filter: drop-shadow(0 0 28px #fef08a) drop-shadow(0 0 54px #f59e0b);
+            animation: starSpinPulse 1.3s ease-in-out infinite alternate;
+        }
+
+        @keyframes starSpinPulse {
+            0% { transform: scale(0.95) rotate(-3deg); }
+            100% { transform: scale(1.1) rotate(3deg); }
+        }
+
+        .ornaments-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        /* Compact non-overlapping ornament size across 7 horizontal levels */
+        .tree-ornament {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            pointer-events: auto;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--orn-bg, #fbbf24);
+            border: 1.2px solid #ffffff;
+            box-shadow: 0 0 7px var(--orn-glow, rgba(251, 191, 36, 0.85));
+            animation: ornamentPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+            z-index: 5;
+        }
+
+        .tree-ornament.is-active-level {
+            box-shadow: 0 0 11px #ffffff, 0 0 18px var(--orn-glow, #fde047);
+            z-index: 8;
+        }
+
+        .tree-ornament:active,
+        .tree-ornament.playing-note {
+            transform: translate(-50%, -50%) scale(1.5) !important;
+            box-shadow: 0 0 20px #ffffff, 0 0 34px var(--orn-glow, #fde047);
+            z-index: 25;
+        }
+
+        .tree-ornament .orn-icon {
+            font-size: 8.5px;
+            line-height: 1;
+        }
+
+        @keyframes ornamentPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        /* Class-Contributed "HAPPY NEW YEAR" Letters Ribbon */
+        .letters-ribbon {
+            flex-shrink: 0;
+            width: 100%;
+            max-width: 600px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-radius: 10px;
+            padding: 3px 6px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 2.5px;
+        }
+
+        .letters-ribbon.finale-celebration {
+            border-color: #fde047;
+            box-shadow: 0 0 18px rgba(253, 224, 71, 0.45);
+        }
+
+        .letter-tile {
+            min-width: 18px;
+            height: 22px;
+            padding: 0 3px;
+            border-radius: 5px;
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #475569;
+            font-size: 11px;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .letter-tile.space-gap {
+            min-width: 7px;
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .letter-tile.lit-letter {
+            background: var(--let-bg, rgba(251, 191, 36, 0.25));
+            border-color: #fef08a;
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(254, 240, 138, 0.9);
+            box-shadow: 0 0 10px var(--let-glow, rgba(251, 191, 36, 0.6));
+            transform: translateY(-1px);
+        }
+
+        .letter-tile .let-badge {
+            position: absolute;
+            top: -5px;
+            right: -3px;
+            font-size: 7px;
+            line-height: 1;
+        }
+
+        .empty-tree-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 82%;
+            max-width: 270px;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px dashed rgba(251, 191, 36, 0.5);
+            border-radius: 14px;
+            padding: 9px 11px;
+            font-size: 11.5px;
+            color: #fef3c7;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .status-toast {
+            position: absolute;
+            top: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 96%;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(251, 191, 36, 0.65);
+            color: #fef9c3;
+            border-radius: 999px;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+            z-index: 30;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .status-toast.visible {
+            opacity: 1;
+        }
+
+        /* =====================================================================
+           7. BOTTOM WISH PICKER (18 Unique Musical Wishes per Class)
+           ===================================================================== */
+        .bottom-dock {
+            flex-shrink: 0;
+            background: rgba(8, 13, 25, 0.96);
+            border-top: 1px solid rgba(251, 191, 36, 0.28);
+            padding: 6px 10px 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .wish-picker-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .wish-select {
+            flex: 1;
+            min-width: 0;
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1.5px solid #475569;
+            border-radius: 10px;
+            padding: 8px 9px;
+            font-size: 12px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .wish-select:focus {
+            border-color: #fbbf24;
+        }
+
+        .btn-cycle-wish {
+            flex-shrink: 0;
+            background: #334155;
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-cycle-wish:active {
+            transform: scale(0.95);
+        }
+
+        .btn-light-now {
+            max-width: 680px;
+            width: 100%;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #ea580c 100%);
+            color: #181007;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.4);
+            transition: transform 0.12s ease;
+        }
+
+        .btn-light-now:active {
+            transform: scale(0.97);
+        }
+
+        /* =====================================================================
+           8. MODALS (Class Code Unlock, Handover Next Code, Reset 2026)
+           ===================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.84);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #1e293b;
+            border: 1px solid rgba(251, 191, 36, 0.48);
+            border-radius: 18px;
+            padding: 18px 16px;
+            width: 100%;
+            max-width: 390px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .modal-card h2 {
+            font-size: 17px;
+            color: #fcd34d;
+            text-align: center;
+        }
+
+        .modal-card p {
+            font-size: 12.5px;
+            color: #cbd5e1;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .code-callout-box {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1.5px dashed #fbbf24;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            color: #fef08a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .code-callout-box strong {
+            display: block;
+            font-size: 20px;
+            letter-spacing: 3px;
+            color: #ffffff;
+            margin-top: 3px;
+        }
+
+        .modal-select,
+        .modal-input {
+            width: 100%;
+            background: #0f172a;
+            color: #ffffff;
+            border: 1.5px solid #475569;
+            border-radius: 11px;
+            padding: 10px 12px;
+            font-size: 14px;
+            font-weight: 700;
+            outline: none;
+        }
+
+        .modal-select:focus,
+        .modal-input:focus {
+            border-color: #fbbf24;
+        }
+
+        .modal-input.upper-code {
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #fde047;
+        }
+
+        .modal-error {
+            min-height: 18px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fca5a5;
+            text-align: center;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .modal-btn-secondary {
+            background: #334155;
+            color: #f8fafc;
+        }
+
+        .modal-btn-primary {
+            background: #2563eb;
+            color: #ffffff;
+        }
+
+        .modal-btn-purple {
+            background: #9333ea;
+            color: #ffffff;
+        }
+
+        .modal-btn-success {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        .modal-btn-danger {
+            background: #dc2626;
+            color: #ffffff;
+        }
+
+        @media (min-width: 640px) {
+            .app-title-block h1 { font-size: 18.5px; }
+            .tree-ornament { width: 20px; height: 20px; }
+            .tree-ornament .orn-icon { font-size: 10px; }
+            .letter-tile { min-width: 24px; height: 26px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Night Sky & Snowfall -->
+    <div class="night-stars" aria-hidden="true"></div>
+    <div class="gentle-snow" aria-hidden="true"></div>
+
+    <!-- Extended Fireworks Canvas (~25 seconds) -->
+    <canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+    <!-- =====================================================================
+         CLASS CODE / COORDINATOR UNLOCK MODAL
+         ===================================================================== -->
+    <div id="unlock-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unlock-modal-title">
+        <div class="modal-card">
+            <h2 id="unlock-modal-title">Unlock Class Level Code</h2>
+            <p>Choose your class level and enter its code (or enter Coordinator PIN <strong>2026</strong> to unlock all 7 levels).</p>
+
+            <select id="unlock-class-select" class="modal-select" aria-label="Select participating class"></select>
+
+            <input
+                type="text"
+                id="unlock-code-input"
+                class="modal-input upper-code"
+                maxlength="8"
+                placeholder="CLASS CODE"
+                autocomplete="off"
+            >
+
+            <div id="unlock-error" class="modal-error"></div>
+
+            <div class="modal-actions">
+                <button type="button" id="unlock-cancel-btn" class="modal-btn modal-btn-secondary">Cancel</button>
+                <button type="button" id="unlock-confirm-btn" class="modal-btn modal-btn-primary">Unlock</button>
+            </div>
+
+            <button type="button" id="unlock-coord-btn" class="modal-btn modal-btn-purple">
+                Coordinator Unlock (PIN: 2026)
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         CLASS LEVEL COMPLETION HANDOVER MODAL (Next Class Code)
+         ===================================================================== -->
+    <div id="handover-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="handover-title">
+        <div class="modal-card">
+            <h2 id="handover-title">Level Complete!</h2>
+            <p id="handover-desc"></p>
+            <div id="handover-code-box" class="code-callout-box"></div>
+            <div class="modal-actions">
+                <button type="button" id="handover-stay-btn" class="modal-btn modal-btn-secondary">Stay Here</button>
+                <button type="button" id="handover-next-btn" class="modal-btn modal-btn-success">Continue to Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         RESET TREE MODAL (PIN 2026)
+         ===================================================================== -->
+    <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+        <div class="modal-card">
+            <h2 id="reset-modal-title">Reset Shared Tree</h2>
+            <p>Enter Coordinator PIN <strong>2026</strong> to clear all ornaments and restart the relay.</p>
+            <input
+                type="tel"
+                id="reset-pin-input"
+                class="modal-input upper-code"
+                maxlength="4"
+                placeholder="2026"
+                autocomplete="off"
+            >
+            <div id="reset-error" class="modal-error"></div>
+            <div class="modal-actions">
+                <button type="button" id="reset-cancel-btn" class="modal-btn modal-btn-secondary">Cancel</button>
+                <button type="button" id="reset-confirm-btn" class="modal-btn modal-btn-danger">Reset Tree</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MAIN APPLICATION SHELL
+         ===================================================================== -->
+    <div class="app-shell">
+
+        <!-- Top Header & 7-Level Class Strip -->
+        <header class="top-header">
+            <div class="header-main-row">
+                <div class="app-title-block">
+                    <h1>Our Shared Musical Tree</h1>
+                    <p>eTwinning TwinSpace • 7 Levels • 18 Ornaments Per Class (126 Total)</p>
+                </div>
+
+                <div class="header-controls">
+                    <div id="total-ornaments-chip" class="stat-chip">✨ 0 / 126</div>
+                    <button type="button" id="play-melody-btn" class="btn-action-melody">▶ Play Our Melody</button>
+                    <button type="button" id="finale-btn" class="btn-action-finale">🎆 Grand Finale</button>
+                    <button type="button" id="reset-btn" class="btn-action-reset">Reset</button>
+                </div>
+            </div>
+
+            <!-- 7 Class Level Pills -->
+            <div id="relay-strip" class="relay-strip" aria-label="7 class tree levels"></div>
+        </header>
+
+        <!-- Active Class Level & Code Bar -->
+        <section class="class-access-bar" aria-label="Active class level controls">
+            <div class="class-summary">
+                <span id="active-level-badge" class="level-badge">Level 1 / 7</span>
+                <span id="active-class-title"><strong>Greece — School 1 · Class A</strong></span>
+                <span id="active-class-progress" class="stat-chip">0 / 18</span>
+                <span id="active-lock-status" class="lock-tag locked">🔒 Locked</span>
+            </div>
+            <div class="access-btns">
+                <button type="button" id="open-code-btn" class="btn-code-modal">🔑 Class Code</button>
+                <button type="button" id="open-coord-btn" class="btn-coord-modal">👑 PIN 2026</button>
+            </div>
+        </section>
+
+        <!-- Central Wide Tree Stage, Illuminated Base & Letter Ribbon -->
+        <main class="tree-stage">
+            <div id="status-toast" class="status-toast" role="status"></div>
+
+            <div id="tree-frame" class="tree-frame">
+                <svg id="tree-svg" class="tree-svg" viewBox="0 0 440 520" xmlns="http://www.w3.org/2000/svg" aria-label="7-Level Shared Musical Tree">
+                    <defs>
+                        <linearGradient id="foliageTier1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#16a34a" />
+                            <stop offset="100%" stop-color="#064e3b" />
+                        </linearGradient>
+                        <linearGradient id="foliageTier2" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#15803d" />
+                            <stop offset="100%" stop-color="#052e16" />
+                        </linearGradient>
+                        <linearGradient id="woodTrunk" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#451a03" />
+                            <stop offset="50%" stop-color="#92400e" />
+                            <stop offset="100%" stop-color="#451a03" />
+                        </linearGradient>
+                        <radialGradient id="baseGlowGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95" />
+                            <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.58" />
+                            <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+                        </radialGradient>
+                        <linearGradient id="illuminatedPedestal" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#92400e" />
+                            <stop offset="50%" stop-color="#fbbf24" />
+                            <stop offset="100%" stop-color="#92400e" />
+                        </linearGradient>
+                        <radialGradient id="crownStarGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ffffff" />
+                            <stop offset="45%" stop-color="#fde047" />
+                            <stop offset="100%" stop-color="#d97706" />
+                        </radialGradient>
+                    </defs>
+
+                    <!-- Illuminated Base Halo & Pedestal -->
+                    <ellipse id="base-halo" class="base-halo" cx="220" cy="488" rx="205" ry="27" fill="url(#baseGlowGrad)" />
+                    <ellipse cx="220" cy="492" rx="188" ry="15" fill="rgba(226, 232, 240, 0.16)" />
+                    <rect x="192" y="440" width="56" height="44" rx="6" fill="url(#woodTrunk)" />
+                    <rect x="128" y="480" width="184" height="14" rx="7" fill="url(#illuminatedPedestal)" stroke="#fef08a" stroke-width="1.2" />
+
+                    <!-- 7 Base Lanterns for the 7 Classes -->
+                    <g id="base-lanterns">
+                        <circle class="base-lantern" data-lantern="GR1A" cx="142" cy="487" r="4.5" fill="#fde047" />
+                        <circle class="base-lantern" data-lantern="GR1B" cx="168" cy="487" r="4.5" fill="#fb7185" />
+                        <circle class="base-lantern" data-lantern="GR2A" cx="194" cy="487" r="4.5" fill="#38bdf8" />
+                        <circle class="base-lantern" data-lantern="GR2B" cx="220" cy="487" r="4.5" fill="#7dd3fc" />
+                        <circle class="base-lantern" data-lantern="IT01" cx="246" cy="487" r="4.5" fill="#4ade80" />
+                        <circle class="base-lantern" data-lantern="IT02" cx="272" cy="487" r="4.5" fill="#fb923c" />
+                        <circle class="base-lantern" data-lantern="RO01" cx="298" cy="487" r="4.5" fill="#c084fc" />
+                    </g>
+
+                    <!-- Wide Multi-Tier Pine Boughs (tappable) -->
+                    <g id="tree-boughs">
+                        <path d="M220 232 L416 444 Q220 468 24 444 Z" fill="url(#foliageTier2)" stroke="#14532d" stroke-width="2.5" />
+                        <path d="M220 144 L376 332 Q220 354 64 332 Z" fill="url(#foliageTier1)" stroke="#15803d" stroke-width="2.5" />
+                        <path d="M220 60 L330 216 Q220 236 110 216 Z" fill="url(#foliageTier2)" stroke="#16a34a" stroke-width="2.5" />
+                    </g>
+
+                    <!-- 7 Horizontal Level Guidelines (Level 1 top -> Level 7 bottom) -->
+                    <g id="level-guides">
+                        <line class="level-guide-line" data-level-idx="0" x1="168" y1="118" x2="272" y2="118" />
+                        <line class="level-guide-line" data-level-idx="1" x1="142" y1="165" x2="298" y2="165" />
+                        <line class="level-guide-line" data-level-idx="2" x1="118" y1="215" x2="322" y2="215" />
+                        <line class="level-guide-line" data-level-idx="3" x1="94" y1="265" x2="346" y2="265" />
+                        <line class="level-guide-line" data-level-idx="4" x1="74" y1="315" x2="366" y2="315" />
+                        <line class="level-guide-line" data-level-idx="5" x1="54" y1="365" x2="386" y2="365" />
+                        <line class="level-guide-line" data-level-idx="6" x1="36" y1="415" x2="404" y2="415" />
+                    </g>
+
+                    <!-- Golden Star at Crown -->
+                    <polygon
+                        id="crown-star"
+                        class="top-star"
+                        points="220,8 228,26 248,28 233,41 238,60 220,50 202,60 207,41 192,28 212,26"
+                        fill="url(#crownStarGrad)"
+                        stroke="#fef08a"
+                        stroke-width="1.8"
+                    />
+                </svg>
+
+                <!-- Empty tree prompt -->
+                <div id="empty-tree-card" class="empty-tree-card">
+                    🎄 <strong>0 Ornaments Lit</strong><br>
+                    Unlock Level 1 (<strong>GR1A</strong>) and light 18 musical wish notes from <em>Happy New Year</em>!
+                </div>
+
+                <!-- Placed ornaments layer -->
+                <div id="ornaments-layer" class="ornaments-layer"></div>
+            </div>
+
+            <!-- Class-Contributed "HAPPY NEW YEAR" Letter Strip -->
+            <div id="letters-ribbon" class="letters-ribbon" aria-label="Happy New Year letters contributed by each class"></div>
+        </main>
+
+        <!-- Bottom Wish Selector (18 Unique Musical Wishes per Class) -->
+        <footer class="bottom-dock">
+            <div class="wish-picker-row">
+                <select id="class-wish-select" class="wish-select" aria-label="Select class musical wish ornament"></select>
+                <button type="button" id="cycle-wish-btn" class="btn-cycle-wish" title="Next wish">Next Wish ↻</button>
+            </div>
+            <button type="button" id="light-ornament-btn" class="btn-light-now">
+                🔔 Light Musical Wish Ornament
+            </button>
+        </footer>
+    </div>
+
+    <script>
+        (function () {
+            "use strict";
+
+            /* =================================================================
+               1. "HAPPY NEW YEAR" MELODY SEQUENCE
+               ================================================================= */
+            const HAPPY_NEW_YEAR_MELODY = [
+                { note: "C5", freq: 523.25 },
+                { note: "C5", freq: 523.25 },
+                { note: "C5", freq: 523.25 },
+                { note: "G4", freq: 392.00 },
+                { note: "E5", freq: 659.25 },
+                { note: "E5", freq: 659.25 },
+                { note: "E5", freq: 659.25 },
+                { note: "C5", freq: 523.25 },
+                { note: "C5", freq: 523.25 },
+                { note: "E5", freq: 659.25 },
+                { note: "G5", freq: 783.99 },
+                { note: "G5", freq: 783.99 },
+                { note: "F5", freq: 698.46 },
+                { note: "E5", freq: 659.25 },
+                { note: "D5", freq: 587.33 },
+                { note: "D5", freq: 587.33 },
+                { note: "E5", freq: 659.25 },
+                { note: "D5", freq: 587.33 },
+                { note: "C5", freq: 523.25 },
+                { note: "C5", freq: 523.25 },
+                { note: "D5", freq: 587.33 },
+                { note: "E5", freq: 659.25 },
+                { note: "E5", freq: 659.25 },
+                { note: "D5", freq: 587.33 },
+                { note: "E5", freq: 659.25 },
+                { note: "C5", freq: 523.25 }
+            ];
+
+            const ORNAMENTS_PER_CLASS = 18;
+            const COORDINATOR_PIN = "2026";
+            const STORAGE_KEY = "shared_musical_tree_7levels_v4";
+
+            /* =================================================================
+               2. 7 PARTICIPATING CLASSES IN 7 DEDICATED TREE LEVELS (NO TURKEY)
+                  Level 1 (top) -> Level 7 (lower boughs above illuminated base)
+               ================================================================= */
+            const CLASSES_CONFIG = [
+                {
+                    id: "GR1A",
+                    level: 1,
+                    yPercent: 21.5,
+                    halfWidthPercent: 11.5,
+                    country: "Greece",
+                    school: "School 1",
+                    className: "Class A",
+                    code: "GR1A",
+                    icon: "🔔",
+                    bg: "radial-gradient(circle at 35% 35%, #fef08a, #d97706)",
+                    glow: "rgba(251, 191, 36, 0.92)",
+                    letterBg: "rgba(217, 119, 6, 0.45)",
+                    wishes: [
+                        "Warm New Year Greetings", "Bright Morning Light", "Peace in Every Home",
+                        "Golden Bells of Joy", "Kindness Every Day", "Shared Laughter",
+                        "Courage to Dream", "Helping Hands", "Clear Blue Skies",
+                        "Friendship Across Borders", "Sweet Harmony", "Hopeful Tomorrows",
+                        "Curious Minds", "Gentle Hearts", "Music in the Wind",
+                        "Starlight Wishes", "Generous Spirits", "Happy New Year Together"
+                    ]
+                },
+                {
+                    id: "GR1B",
+                    level: 2,
+                    yPercent: 30.5,
+                    halfWidthPercent: 17.5,
+                    country: "Greece",
+                    school: "School 1",
+                    className: "Class B",
+                    code: "GR1B",
+                    icon: "❤️",
+                    bg: "radial-gradient(circle at 35% 35%, #fecdd3, #e11d48)",
+                    glow: "rgba(251, 113, 133, 0.92)",
+                    letterBg: "rgba(225, 29, 72, 0.45)",
+                    wishes: [
+                        "Love That Unites Us", "Warmth in Winter", "Caring Classmates",
+                        "Big Open Hearts", "Joyful Memories", "Trust & Respect",
+                        "Smiling Faces", "Together We Shine", "Kind Words Always",
+                        "Endless Friendship", "Cozy Winter Nights", "Bright New Beginnings",
+                        "Peaceful Days", "Shared Stories", "Cheerful Songs",
+                        "Loyal Companions", "Radiant Hope", "A Year Full of Love"
+                    ]
+                },
+                {
+                    id: "GR2A",
+                    level: 3,
+                    yPercent: 39.5,
+                    halfWidthPercent: 23.0,
+                    country: "Greece",
+                    school: "School 2",
+                    className: "Class A",
+                    code: "GR2A",
+                    icon: "⭐",
+                    bg: "radial-gradient(circle at 35% 35%, #bae6fd, #0284c7)",
+                    glow: "rgba(56, 189, 248, 0.92)",
+                    letterBg: "rgba(2, 132, 199, 0.45)",
+                    wishes: [
+                        "Guiding Winter Star", "Spark of Discovery", "Bright Ideas",
+                        "Shining Achievements", "Wonder in the Sky", "Brave Explorers",
+                        "True Friendship", "Peaceful Horizons", "Joyful Learning",
+                        "Golden Possibilities", "Creative Spirits", "Teamwork & Harmony",
+                        "Wishes on a Star", "Optimistic Hearts", "Clear & Calm Seas",
+                        "Celebrating Together", "Future Full of Light", "Happy New Year Stars"
+                    ]
+                },
+                {
+                    id: "GR2B",
+                    level: 4,
+                    yPercent: 48.5,
+                    halfWidthPercent: 28.5,
+                    country: "Greece",
+                    school: "School 2",
+                    className: "Class B",
+                    code: "GR2B",
+                    icon: "🕊️",
+                    bg: "radial-gradient(circle at 35% 35%, #e0f2fe, #0ea5e9)",
+                    glow: "rgba(125, 211, 252, 0.92)",
+                    letterBg: "rgba(14, 165, 233, 0.45)",
+                    wishes: [
+                        "Wings of Peace", "Calm & Kindness", "Harmony for All",
+                        "Gentle Goodwill", "Bridge of Friendship", "Quiet Joy",
+                        "Hope on the Horizon", "Understanding Hearts", "Unity in Diversity",
+                        "Soft Winter Breeze", "New Year Serenity", "Caring Communities",
+                        "Brighter Days Ahead", "Shared Melodies", "Grace & Gratitude",
+                        "Open Arms", "Lasting Peace", "Happy New Year Peace"
+                    ]
+                },
+                {
+                    id: "IT01",
+                    level: 5,
+                    yPercent: 57.5,
+                    halfWidthPercent: 33.5,
+                    country: "Italy",
+                    school: "School 1",
+                    className: "Class 1",
+                    code: "IT01",
+                    icon: "🌿",
+                    bg: "radial-gradient(circle at 35% 35%, #bbf7d0, #16a34a)",
+                    glow: "rgba(74, 222, 128, 0.92)",
+                    letterBg: "rgba(22, 163, 74, 0.45)",
+                    wishes: [
+                        "Green Shoots of Hope", "Care for Our Earth", "Fresh Spring Spirit",
+                        "Nature & Harmony", "Growing Together", "Peaceful Olive Grove",
+                        "Healthy Planet", "Joyful Friendship", "Lively Class Spirit",
+                        "Sunlit Days", "Kindness to Nature", "Shared European Bond",
+                        "Sweet Italian Joy", "Bright New Growth", "Music & Celebration",
+                        "Courage & Smile", "Flourishing Wishes", "Buon Anno & New Year"
+                    ]
+                },
+                {
+                    id: "IT02",
+                    level: 6,
+                    yPercent: 66.5,
+                    halfWidthPercent: 38.5,
+                    country: "Italy",
+                    school: "School 2",
+                    className: "Class 2",
+                    code: "IT02",
+                    icon: "🕯️",
+                    bg: "radial-gradient(circle at 35% 35%, #fed7aa, #ea580c)",
+                    glow: "rgba(251, 146, 60, 0.92)",
+                    letterBg: "rgba(234, 88, 12, 0.45)",
+                    wishes: [
+                        "Warm Candlelight", "Cozy Festive Glow", "Shared Hearth & Joy",
+                        "Light in the Dark", "Friendship & Warmth", "Hopeful Flame",
+                        "Peaceful Wishes", "Celebration Together", "Golden Glow",
+                        "Kind Hearts", "Storybook Winter", "Melodic Harmony",
+                        "Bright New Year", "Welcoming Spirit", "Laughter & Light",
+                        "Together Across Miles", "Glowing Future", "Joyful New Year"
+                    ]
+                },
+                {
+                    id: "RO01",
+                    level: 7,
+                    yPercent: 75.5,
+                    halfWidthPercent: 43.0,
+                    country: "Romania",
+                    school: "School 1",
+                    className: "Class 1",
+                    code: "RO01",
+                    icon: "✨",
+                    bg: "radial-gradient(circle at 35% 35%, #e9d5ff, #9333ea)",
+                    glow: "rgba(192, 132, 252, 0.92)",
+                    letterBg: "rgba(147, 51, 234, 0.45)",
+                    wishes: [
+                        "Sparkling Winter Magic", "Joyful Carols", "Bright Festive Sparkle",
+                        "Friendship & Unity", "Peaceful New Year", "Wonder & Delight",
+                        "Shining Wishes", "Warm Class Spirit", "Creative Dreams",
+                        "Shared Joy", "Starry Celebration", "Kindness & Hope",
+                        "Harmonious Chorus", "Golden Memories", "Bright Tomorrows",
+                        "Together as One", "Festive Light", "Happy New Year All"
+                    ]
+                }
+            ];
+
+            /* =================================================================
+               3. "HAPPY NEW YEAR" LETTERS CONTRIBUTED BY EACH OF THE 7 CLASSES
+               ================================================================= */
+            const HAPPY_NEW_YEAR_TILES = [
+                { char: "H", classId: "GR1A", isSpace: false },
+                { char: "A", classId: "GR1A", isSpace: false },
+                { char: "P", classId: "GR1B", isSpace: false },
+                { char: "P", classId: "GR1B", isSpace: false },
+                { char: "Y", classId: "GR2A", isSpace: false },
+                { char: "", classId: null, isSpace: true },
+                { char: "N", classId: "GR2B", isSpace: false },
+                { char: "E", classId: "GR2B", isSpace: false },
+                { char: "W", classId: "IT01", isSpace: false },
+                { char: "", classId: null, isSpace: true },
+                { char: "Y", classId: "IT02", isSpace: false },
+                { char: "E", classId: "IT02", isSpace: false },
+                { char: "A", classId: "RO01", isSpace: false },
+                { char: "R", classId: "RO01", isSpace: false }
+            ];
+
+            /* =================================================================
+               4. STRICT NON-OVERLAPPING 2-ROW TIER SLOTS PER LEVEL (18 SLOTS/CLASS)
+                  Each level has 2 staggered rows (9 slots per row = 18 slots)
+                  spaced evenly across that level's width so ornaments never touch.
+               ================================================================= */
+            function buildLevelSlotMap() {
+                const mapByClass = {};
+                CLASSES_CONFIG.forEach(function (cls) {
+                    const slots = [];
+                    const rows = 2;
+                    const colsPerRow = ORNAMENTS_PER_CLASS / rows; // 9 per row
+                    const rowVerticalOffsets = [-1.6, 1.8];
+
+                    for (let r = 0; r < rows; r++) {
+                        const y = Number((cls.yPercent + rowVerticalOffsets[r]).toFixed(1));
+                        const rowSpan = cls.halfWidthPercent * (r === 0 ? 0.88 : 0.98);
+                        for (let c = 0; c < colsPerRow; c++) {
+                            const norm = colsPerRow === 1 ? 0 : (c / (colsPerRow - 1)) * 2 - 1;
+                            const stagger = r === 1 ? (rowSpan / colsPerRow) * 0.25 : 0;
+                            const x = Number((50 + norm * rowSpan + stagger).toFixed(1));
+                            slots.push({ x: x, y: y, level: cls.level });
+                        }
+                    }
+                    mapByClass[cls.id] = slots;
+                });
+                return mapByClass;
+            }
+
+            const levelSlotMap = buildLevelSlotMap();
+
+            /* =================================================================
+               5. STATE, SAFE STORAGE & SAFE WEB AUDIO
+               ================================================================= */
+            let activeClassId = CLASSES_CONFIG[0].id;
+            let unlockedMap = {};
+            let ornaments = [];
+            let selectedWishIndexByClass = {};
+            let audioCtx = null;
+            let melodyTimers = [];
+            let isPlayingMelody = false;
+            let isFinaleActive = false;
+            let toastTimer = null;
+
+            function getClassById(id) {
+                return CLASSES_CONFIG.find(function (c) { return c.id === id; }) || CLASSES_CONFIG[0];
+            }
+
+            function getClassIndex(id) {
+                return CLASSES_CONFIG.findIndex(function (c) { return c.id === id; });
+            }
+
+            function formatClassFull(cls) {
+                return `${cls.country} — ${cls.school} · ${cls.className}`;
+            }
+
+            function getClassOrnamentCount(classId) {
+                return ornaments.filter(function (o) { return o.classId === classId; }).length;
+            }
+
+            function isClassComplete(classId) {
+                return getClassOrnamentCount(classId) >= ORNAMENTS_PER_CLASS;
+            }
+
+            function areAllClassesComplete() {
+                return CLASSES_CONFIG.every(function (cls) {
+                    return isClassComplete(cls.id);
+                });
+            }
+
+            function hasClassContributedLetters(classId) {
+                return getClassOrnamentCount(classId) > 0 || isFinaleActive;
+            }
+
+            function loadSavedState() {
+                try {
+                    const raw = window.localStorage.getItem(STORAGE_KEY);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.ornaments)) {
+                        ornaments = parsed.ornaments.filter(function (o) {
+                            return o && typeof o.x === "number" && typeof o.y === "number" && CLASSES_CONFIG.some(function (c) { return c.id === o.classId; });
+                        });
+                    }
+                    if (parsed && parsed.unlockedMap && typeof parsed.unlockedMap === "object") {
+                        unlockedMap = parsed.unlockedMap;
+                    }
+                    if (parsed && typeof parsed.activeClassId === "string" && CLASSES_CONFIG.some(function (c) { return c.id === parsed.activeClassId; })) {
+                        activeClassId = parsed.activeClassId;
+                    }
+                    if (parsed && parsed.selectedWishIndexByClass && typeof parsed.selectedWishIndexByClass === "object") {
+                        selectedWishIndexByClass = parsed.selectedWishIndexByClass;
+                    }
+                } catch (_err) {
+                    // Safe fallback when storage is unavailable
+                }
+            }
+
+            function saveState() {
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                        ornaments: ornaments,
+                        unlockedMap: unlockedMap,
+                        activeClassId: activeClassId,
+                        selectedWishIndexByClass: selectedWishIndexByClass
+                    }));
+                } catch (_err) {
+                    // Safe fallback when storage is blocked
+                }
+            }
+
+            function playMelodyNote(freq) {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (!audioCtx) {
+                        audioCtx = new AudioCtx();
+                    }
+                    if (audioCtx.state === "suspended") {
+                        audioCtx.resume().catch(function () {});
+                    }
+
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const bell = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const bellGain = audioCtx.createGain();
+
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    bell.type = "triangle";
+                    bell.frequency.setValueAtTime(freq * 2, now);
+
+                    bellGain.gain.setValueAtTime(0.035, now);
+                    bellGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.linearRampToValueAtTime(0.18, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+
+                    osc.connect(gain);
+                    bell.connect(bellGain);
+                    bellGain.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now);
+                    bell.start(now);
+                    osc.stop(now + 0.85);
+                    bell.stop(now + 0.5);
+                } catch (_err) {
+                    // Safe fallback if Web Audio is restricted
+                }
+            }
+
+            /* =================================================================
+               6. DOM REFERENCES & TOAST HELPER
+               ================================================================= */
+            const totalOrnamentsChip = document.getElementById("total-ornaments-chip");
+            const relayStrip = document.getElementById("relay-strip");
+            const activeLevelBadge = document.getElementById("active-level-badge");
+            const activeClassTitle = document.getElementById("active-class-title");
+            const activeClassProgress = document.getElementById("active-class-progress");
+            const activeLockStatus = document.getElementById("active-lock-status");
+            const treeFrame = document.getElementById("tree-frame");
+            const treeSvg = document.getElementById("tree-svg");
+            const treeBoughs = document.getElementById("tree-boughs");
+            const levelGuides = Array.from(document.querySelectorAll(".level-guide-line"));
+            const baseHalo = document.getElementById("base-halo");
+            const baseLanterns = Array.from(document.querySelectorAll(".base-lantern"));
+            const ornamentsLayer = document.getElementById("ornaments-layer");
+            const lettersRibbon = document.getElementById("letters-ribbon");
+            const emptyTreeCard = document.getElementById("empty-tree-card");
+            const crownStar = document.getElementById("crown-star");
+            const statusToast = document.getElementById("status-toast");
+            const classWishSelect = document.getElementById("class-wish-select");
+            const cycleWishBtn = document.getElementById("cycle-wish-btn");
+            const lightOrnamentBtn = document.getElementById("light-ornament-btn");
+            const playMelodyBtn = document.getElementById("play-melody-btn");
+            const finaleBtn = document.getElementById("finale-btn");
+            const resetBtn = document.getElementById("reset-btn");
+
+            const unlockModal = document.getElementById("unlock-modal");
+            const unlockClassSelect = document.getElementById("unlock-class-select");
+            const unlockCodeInput = document.getElementById("unlock-code-input");
+            const unlockError = document.getElementById("unlock-error");
+            const openCodeBtn = document.getElementById("open-code-btn");
+            const openCoordBtn = document.getElementById("open-coord-btn");
+            const unlockCancelBtn = document.getElementById("unlock-cancel-btn");
+            const unlockConfirmBtn = document.getElementById("unlock-confirm-btn");
+            const unlockCoordBtn = document.getElementById("unlock-coord-btn");
+
+            const handoverModal = document.getElementById("handover-modal");
+            const handoverTitle = document.getElementById("handover-title");
+            const handoverDesc = document.getElementById("handover-desc");
+            const handoverCodeBox = document.getElementById("handover-code-box");
+            const handoverStayBtn = document.getElementById("handover-stay-btn");
+            const handoverNextBtn = document.getElementById("handover-next-btn");
+
+            const resetModal = document.getElementById("reset-modal");
+            const resetPinInput = document.getElementById("reset-pin-input");
+            const resetError = document.getElementById("reset-error");
+            const resetCancelBtn = document.getElementById("reset-cancel-btn");
+            const resetConfirmBtn = document.getElementById("reset-confirm-btn");
+
+            const fireworksCanvas = document.getElementById("fireworks-canvas");
+            const fwCtx = fireworksCanvas.getContext("2d");
+
+            function showToast(msg) {
+                statusToast.textContent = msg;
+                statusToast.classList.add("visible");
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(function () {
+                    statusToast.classList.remove("visible");
+                }, 3000);
+            }
+
+            /* =================================================================
+               7. DEDICATED LEVEL SLOT ASSIGNMENT (ZERO OVERLAP WITHIN EACH LEVEL)
+               ================================================================= */
+            function getNextSlotForClass(classId, preferredX) {
+                const slots = levelSlotMap[classId] || [];
+                const usedIndices = new Set(
+                    ornaments
+                        .filter(function (o) { return o.classId === classId && typeof o.slotIndex === "number"; })
+                        .map(function (o) { return o.slotIndex; })
+                );
+
+                const freeEntries = slots
+                    .map(function (slot, idx) { return { slot: slot, idx: idx }; })
+                    .filter(function (item) { return !usedIndices.has(item.idx); });
+
+                if (freeEntries.length === 0) {
+                    const fallback = slots[0] || { x: 50, y: 50, level: 1 };
+                    return { slotIndex: -1, x: fallback.x, y: fallback.y, level: fallback.level };
+                }
+
+                let chosen = freeEntries[0];
+                if (typeof preferredX === "number") {
+                    let bestDiff = Infinity;
+                    freeEntries.forEach(function (item) {
+                        const diff = Math.abs(item.slot.x - preferredX);
+                        if (diff < bestDiff) {
+                            bestDiff = diff;
+                            chosen = item;
+                        }
+                    });
+                }
+
+                return {
+                    slotIndex: chosen.idx,
+                    x: chosen.slot.x,
+                    y: chosen.slot.y,
+                    level: chosen.slot.level
+                };
+            }
+
+            /* =================================================================
+               8. RENDERING WISHES, LEVEL GUIDES, BASE, LETTERS & ORNAMENTS
+               ================================================================= */
+            function populateWishSelectForActiveClass() {
+                const cls = getClassById(activeClassId);
+                const currentIdx = typeof selectedWishIndexByClass[cls.id] === "number"
+                    ? selectedWishIndexByClass[cls.id] % cls.wishes.length
+                    : 0;
+                selectedWishIndexByClass[cls.id] = currentIdx;
+
+                classWishSelect.innerHTML = "";
+                cls.wishes.forEach(function (wishText, i) {
+                    const melodyStep = HAPPY_NEW_YEAR_MELODY[(ornaments.length + i) % HAPPY_NEW_YEAR_MELODY.length];
+                    const opt = document.createElement("option");
+                    opt.value = String(i);
+                    opt.textContent = `L${cls.level} ${cls.icon} #${i + 1}: ${wishText} (${melodyStep.note})`;
+                    if (i === currentIdx) opt.selected = true;
+                    classWishSelect.appendChild(opt);
+                });
+
+                lightOrnamentBtn.textContent = `${cls.icon} Light Level ${cls.level} Wish (${getClassOrnamentCount(cls.id)}/${ORNAMENTS_PER_CLASS})`;
+            }
+
+            function renderRelayStrip() {
+                relayStrip.innerHTML = "";
+                CLASSES_CONFIG.forEach(function (cls) {
+                    const count = getClassOrnamentCount(cls.id);
+                    const done = count >= ORNAMENTS_PER_CLASS;
+                    const unlocked = Boolean(unlockedMap[cls.id]);
+                    const isActive = cls.id === activeClassId;
+
+                    const pill = document.createElement("button");
+                    pill.type = "button";
+                    pill.className = "class-pill" + (isActive ? " is-active" : "") + (done ? " is-done" : "");
+                    const stateGlyph = done ? "✅" : (unlocked ? "🔓" : "🔒");
+                    pill.innerHTML = `${stateGlyph} L${cls.level}·${cls.code} ${cls.icon} <span class="pill-ratio">${count}/${ORNAMENTS_PER_CLASS}</span>`;
+                    pill.title = `Level ${cls.level}: ${formatClassFull(cls)} (Code: ${cls.code})`;
+
+                    pill.addEventListener("click", function () {
+                        activeClassId = cls.id;
+                        saveState();
+                        populateWishSelectForActiveClass();
+                        renderStatusHeader();
+                        renderRelayStrip();
+                        renderOrnaments();
+                        if (!unlockedMap[cls.id]) {
+                            openUnlockModal(cls.id, false);
+                        } else {
+                            showToast(`Level ${cls.level}: ${formatClassFull(cls)}`);
+                        }
+                    });
+
+                    relayStrip.appendChild(pill);
+                });
+            }
+
+            function renderTreeBaseAndLetters() {
+                baseHalo.classList.remove("lit-mid", "lit-high", "lit-finale");
+                if (isFinaleActive || areAllClassesComplete()) {
+                    baseHalo.classList.add("lit-finale");
+                } else if (ornaments.length >= 54) {
+                    baseHalo.classList.add("lit-high");
+                } else if (ornaments.length >= 10) {
+                    baseHalo.classList.add("lit-mid");
+                }
+
+                baseLanterns.forEach(function (lantern) {
+                    const cId = lantern.getAttribute("data-lantern");
+                    if (getClassOrnamentCount(cId) > 0 || isFinaleActive) {
+                        lantern.classList.add("lit");
+                    } else {
+                        lantern.classList.remove("lit");
+                    }
+                });
+
+                lettersRibbon.innerHTML = "";
+                lettersRibbon.classList.toggle("finale-celebration", isFinaleActive || areAllClassesComplete());
+
+                HAPPY_NEW_YEAR_TILES.forEach(function (tile) {
+                    const el = document.createElement("span");
+                    if (tile.isSpace) {
+                        el.className = "letter-tile space-gap";
+                        el.setAttribute("aria-hidden", "true");
+                        lettersRibbon.appendChild(el);
+                        return;
+                    }
+
+                    const cls = getClassById(tile.classId);
+                    const isLit = hasClassContributedLetters(tile.classId);
+
+                    el.className = "letter-tile" + (isLit ? " lit-letter" : "");
+                    if (isLit) {
+                        el.style.setProperty("--let-bg", cls.letterBg);
+                        el.style.setProperty("--let-glow", cls.glow);
+                    }
+                    el.textContent = tile.char;
+                    el.title = `${tile.char} — Level ${cls.level} (${cls.code} · ${formatClassFull(cls)})`;
+
+                    const badge = document.createElement("span");
+                    badge.className = "let-badge";
+                    badge.textContent = cls.icon;
+                    el.appendChild(badge);
+
+                    lettersRibbon.appendChild(el);
+                });
+            }
+
+            function renderStatusHeader() {
+                const cls = getClassById(activeClassId);
+                const clsCount = getClassOrnamentCount(cls.id);
+                const isUnlocked = Boolean(unlockedMap[cls.id]);
+
+                activeLevelBadge.textContent = `Level ${cls.level} / ${CLASSES_CONFIG.length}`;
+                activeClassTitle.innerHTML = `<strong>${formatClassFull(cls)}</strong> <span style="color:#fde68a;">(${cls.code} ${cls.icon})</span>`;
+                activeClassProgress.textContent = `${clsCount} / ${ORNAMENTS_PER_CLASS}`;
+
+                if (isUnlocked) {
+                    activeLockStatus.textContent = "🔓 Unlocked";
+                    activeLockStatus.className = "lock-tag unlocked";
+                } else {
+                    activeLockStatus.textContent = `🔒 Code: ${cls.code}`;
+                    activeLockStatus.className = "lock-tag locked";
+                }
+
+                totalOrnamentsChip.textContent = `✨ ${ornaments.length} / ${CLASSES_CONFIG.length * ORNAMENTS_PER_CLASS}`;
+                emptyTreeCard.style.opacity = ornaments.length === 0 ? "1" : "0";
+
+                levelGuides.forEach(function (line, idx) {
+                    line.classList.toggle("active-level", idx === cls.level - 1);
+                });
+
+                crownStar.classList.remove("glow-1", "glow-2", "glow-3");
+                if (ornaments.length >= 60 || areAllClassesComplete() || isFinaleActive) {
+                    crownStar.classList.add("glow-3");
+                } else if (ornaments.length >= 18) {
+                    crownStar.classList.add("glow-2");
+                } else if (ornaments.length >= 1) {
+                    crownStar.classList.add("glow-1");
+                }
+
+                renderTreeBaseAndLetters();
+            }
+
+            function renderOrnaments() {
+                ornamentsLayer.innerHTML = "";
+                ornaments.forEach(function (orn) {
+                    const cls = getClassById(orn.classId);
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "tree-ornament" + (orn.classId === activeClassId ? " is-active-level" : "");
+                    btn.dataset.ornId = orn.id;
+                    btn.style.left = `${orn.x}%`;
+                    btn.style.top = `${orn.y}%`;
+                    btn.style.setProperty("--orn-bg", cls.bg);
+                    btn.style.setProperty("--orn-glow", cls.glow);
+                    btn.setAttribute("aria-label", `Level ${cls.level} ${formatClassFull(cls)} - ${orn.wishText} (${orn.note})`);
+
+                    const span = document.createElement("span");
+                    span.className = "orn-icon";
+                    span.textContent = cls.icon;
+                    btn.appendChild(span);
+
+                    btn.addEventListener("click", function (ev) {
+                        ev.stopPropagation();
+                        playMelodyNote(orn.freq);
+                        btn.classList.add("playing-note");
+                        setTimeout(function () {
+                            btn.classList.remove("playing-note");
+                        }, 420);
+                        showToast(`L${cls.level} ${cls.code} ${cls.icon}: "${orn.wishText}" [${orn.note}]`);
+                    });
+
+                    ornamentsLayer.appendChild(btn);
+                });
+
+                renderStatusHeader();
+                renderRelayStrip();
+                populateWishSelectForActiveClass();
+            }
+
+            /* =================================================================
+               9. LIGHTING AN ORNAMENT IN THE ACTIVE CLASS LEVEL
+               ================================================================= */
+            function lightWishInActiveLevel(preferredX) {
+                const cls = getClassById(activeClassId);
+
+                if (!unlockedMap[cls.id]) {
+                    showToast(`🔒 Unlock Level ${cls.level} (${cls.code}) first!`);
+                    openUnlockModal(cls.id, false);
+                    return;
+                }
+
+                const currentCount = getClassOrnamentCount(cls.id);
+                if (currentCount >= ORNAMENTS_PER_CLASS) {
+                    openHandoverForCompletedClass(cls.id);
+                    return;
+                }
+
+                const wishIdx = typeof selectedWishIndexByClass[cls.id] === "number"
+                    ? selectedWishIndexByClass[cls.id] % cls.wishes.length
+                    : 0;
+                const wishText = cls.wishes[wishIdx];
+                const melodyEntry = HAPPY_NEW_YEAR_MELODY[ornaments.length % HAPPY_NEW_YEAR_MELODY.length];
+                const slot = getNextSlotForClass(cls.id, preferredX);
+
+                const newOrn = {
+                    id: `orn_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                    classId: cls.id,
+                    level: cls.level,
+                    wishText: wishText,
+                    note: melodyEntry.note,
+                    freq: melodyEntry.freq,
+                    slotIndex: slot.slotIndex,
+                    x: slot.x,
+                    y: slot.y
+                };
+
+                ornaments.push(newOrn);
+                pushOrnament(newOrn);
+                selectedWishIndexByClass[cls.id] = (wishIdx + 1) % cls.wishes.length;
+
+                saveState();
+                renderOrnaments();
+                playMelodyNote(melodyEntry.freq);
+
+                const placedEl = ornamentsLayer.querySelector(`[data-orn-id="${newOrn.id}"]`);
+                if (placedEl) {
+                    placedEl.classList.add("playing-note");
+                    setTimeout(function () {
+                        placedEl.classList.remove("playing-note");
+                    }, 420);
+                }
+
+                const updatedCount = getClassOrnamentCount(cls.id);
+                showToast(`L${cls.level} ${cls.code} ${cls.icon} (${updatedCount}/${ORNAMENTS_PER_CLASS}) • "${wishText}" (${melodyEntry.note})`);
+
+                if (updatedCount >= ORNAMENTS_PER_CLASS) {
+                    setTimeout(function () {
+                        openHandoverForCompletedClass(cls.id);
+                    }, 360);
+                }
+            }
+
+            classWishSelect.addEventListener("change", function () {
+                const idx = parseInt(classWishSelect.value, 10) || 0;
+                selectedWishIndexByClass[activeClassId] = idx;
+                saveState();
+                const melodyEntry = HAPPY_NEW_YEAR_MELODY[(ornaments.length + idx) % HAPPY_NEW_YEAR_MELODY.length];
+                playMelodyNote(melodyEntry.freq);
+            });
+
+            cycleWishBtn.addEventListener("click", function () {
+                const cls = getClassById(activeClassId);
+                const cur = selectedWishIndexByClass[cls.id] || 0;
+                selectedWishIndexByClass[cls.id] = (cur + 1) % cls.wishes.length;
+                saveState();
+                populateWishSelectForActiveClass();
+                const melodyEntry = HAPPY_NEW_YEAR_MELODY[(ornaments.length + selectedWishIndexByClass[cls.id]) % HAPPY_NEW_YEAR_MELODY.length];
+                playMelodyNote(melodyEntry.freq);
+            });
+
+            lightOrnamentBtn.addEventListener("click", function () {
+                const prefX = 15 + Math.random() * 70;
+                lightWishInActiveLevel(prefX);
+            });
+
+            treeBoughs.addEventListener("click", function (ev) {
+                const rect = treeFrame.getBoundingClientRect();
+                if (!rect.width) return;
+                const relX = ((ev.clientX - rect.left) / rect.width) * 100;
+                lightWishInActiveLevel(Math.max(8, Math.min(92, relX)));
+            });
+
+            /* =================================================================
+               10. RELAY HANDOVER MODAL (Next Class Level Code)
+               ================================================================= */
+            let pendingNextClassId = null;
+
+            function openHandoverForCompletedClass(completedId) {
+                const completedCls = getClassById(completedId);
+                const idx = getClassIndex(completedId);
+                const nextCls = idx >= 0 && idx + 1 < CLASSES_CONFIG.length ? CLASSES_CONFIG[idx + 1] : null;
+
+                if (nextCls) {
+                    pendingNextClassId = nextCls.id;
+                    handoverTitle.textContent = `Level ${completedCls.level} (${completedCls.code}) Complete!`;
+                    handoverDesc.textContent = `${formatClassFull(completedCls)} completed all 18 ornaments on Level ${completedCls.level}! Pass the relay to Level ${nextCls.level}:`;
+                    handoverCodeBox.innerHTML = `Next Code for Level ${nextCls.level} (${nextCls.code} ${nextCls.icon})<strong>${nextCls.code}</strong>`;
+                    handoverNextBtn.textContent = `Unlock L${nextCls.level} (${nextCls.code})`;
+                    handoverModal.classList.add("open");
+                } else {
+                    pendingNextClassId = null;
+                    handoverTitle.textContent = "🎆 All 7 Levels Complete!";
+                    handoverDesc.textContent = "All 7 class levels from Greece, Italy, and Romania have reached 18/18 musical wish ornaments!";
+                    handoverCodeBox.innerHTML = `HAPPY NEW YEAR<strong>${ornaments.length} / 126 Notes</strong>`;
+                    handoverNextBtn.textContent = "🎆 Launch Finale";
+                    handoverModal.classList.add("open");
+                }
+            }
+
+            handoverStayBtn.addEventListener("click", function () {
+                handoverModal.classList.remove("open");
+            });
+
+            handoverNextBtn.addEventListener("click", function () {
+                handoverModal.classList.remove("open");
+                if (pendingNextClassId) {
+                    activeClassId = pendingNextClassId;
+                    saveState();
+                    populateWishSelectForActiveClass();
+                    renderStatusHeader();
+                    renderRelayStrip();
+                    renderOrnaments();
+                    openUnlockModal(pendingNextClassId, false);
+                } else {
+                    triggerGrandFinale();
+                }
+            });
+
+            /* =================================================================
+               11. UNLOCK MODAL (Class Code or Coordinator PIN 2026)
+               ================================================================= */
+            function populateUnlockSelect() {
+                unlockClassSelect.innerHTML = "";
+                CLASSES_CONFIG.forEach(function (cls) {
+                    const opt = document.createElement("option");
+                    opt.value = cls.id;
+                    const count = getClassOrnamentCount(cls.id);
+                    opt.textContent = `Level ${cls.level}: ${formatClassFull(cls)} (${count}/18) ${unlockedMap[cls.id] ? "[Unlocked]" : "[Locked]"}`;
+                    unlockClassSelect.appendChild(opt);
+                });
+                unlockClassSelect.value = activeClassId;
+            }
+
+            function openUnlockModal(targetClassId, prefillCoordPin) {
+                populateUnlockSelect();
+                unlockClassSelect.value = targetClassId || activeClassId;
+                unlockError.textContent = "";
+                unlockCodeInput.value = prefillCoordPin ? COORDINATOR_PIN : "";
+                unlockModal.classList.add("open");
+                setTimeout(function () {
+                    unlockCodeInput.focus();
+                }, 60);
+            }
+
+            function closeUnlockModal() {
+                unlockModal.classList.remove("open");
+                unlockCodeInput.blur();
+            }
+
+            openCodeBtn.addEventListener("click", function () {
+                openUnlockModal(activeClassId, false);
+            });
+
+            openCoordBtn.addEventListener("click", function () {
+                openUnlockModal(activeClassId, true);
+            });
+
+            unlockCancelBtn.addEventListener("click", closeUnlockModal);
+
+            unlockModal.addEventListener("click", function (ev) {
+                if (ev.target === unlockModal) closeUnlockModal();
+            });
+
+            function submitUnlockCode() {
+                const entered = (unlockCodeInput.value || "").trim().toUpperCase();
+                const chosenCls = getClassById(unlockClassSelect.value);
+
+                if (entered === COORDINATOR_PIN) {
+                    CLASSES_CONFIG.forEach(function (c) {
+                        unlockedMap[c.id] = true;
+                    });
+                    activeClassId = chosenCls.id;
+                    saveState();
+                    populateWishSelectForActiveClass();
+                    renderStatusHeader();
+                    renderRelayStrip();
+                    renderOrnaments();
+                    closeUnlockModal();
+                    showToast("👑 Coordinator PIN 2026 unlocked all 7 levels!");
+                    return;
+                }
+
+                if (entered === chosenCls.code.toUpperCase()) {
+                    unlockedMap[chosenCls.id] = true;
+                    activeClassId = chosenCls.id;
+                    saveState();
+                    populateWishSelectForActiveClass();
+                    renderStatusHeader();
+                    renderRelayStrip();
+                    renderOrnaments();
+                    closeUnlockModal();
+                    showToast(`🔓 Unlocked Level ${chosenCls.level} (${chosenCls.code} ${chosenCls.icon})!`);
+                    return;
+                }
+
+                unlockError.textContent = `Incorrect code. Enter ${chosenCls.code} for Level ${chosenCls.level} or 2026 for Coordinator.`;
+            }
+
+            unlockConfirmBtn.addEventListener("click", submitUnlockCode);
+
+            unlockCoordBtn.addEventListener("click", function () {
+                unlockCodeInput.value = COORDINATOR_PIN;
+                submitUnlockCode();
+            });
+
+            unlockCodeInput.addEventListener("keydown", function (ev) {
+                if (ev.key === "Enter") {
+                    ev.preventDefault();
+                    submitUnlockCode();
+                }
+            });
+
+            /* =================================================================
+               12. PLAY OUR MELODY & ~25-SECOND FIREWORKS GRAND FINALE
+               ================================================================= */
+            function stopMelody() {
+                melodyTimers.forEach(function (id) { clearTimeout(id); });
+                melodyTimers = [];
+                isPlayingMelody = false;
+                playMelodyBtn.textContent = "▶ Play Our Melody";
+                document.querySelectorAll(".tree-ornament").forEach(function (el) {
+                    el.classList.remove("playing-note");
+                });
+            }
+
+            playMelodyBtn.addEventListener("click", function () {
+                if (ornaments.length === 0) {
+                    showToast("🎄 Light ornaments first to hear Happy New Year!");
+                    return;
+                }
+
+                if (isPlayingMelody) {
+                    stopMelody();
+                    showToast("Melody playback stopped.");
+                    return;
+                }
+
+                isPlayingMelody = true;
+                playMelodyBtn.textContent = "⏹ Stop Melody";
+                showToast(`🎶 Playing Happy New Year (${ornaments.length} notes)...`);
+
+                const stepMs = 390;
+                ornaments.forEach(function (orn, idx) {
+                    const t = setTimeout(function () {
+                        playMelodyNote(orn.freq);
+                        document.querySelectorAll(".tree-ornament").forEach(function (el) {
+                            el.classList.remove("playing-note");
+                        });
+                        const node = ornamentsLayer.querySelector(`[data-orn-id="${orn.id}"]`);
+                        if (node) node.classList.add("playing-note");
+                    }, idx * stepMs);
+                    melodyTimers.push(t);
+                });
+
+                const doneTimer = setTimeout(function () {
+                    stopMelody();
+                    showToast("✨ Happy New Year melody complete!");
+                }, ornaments.length * stepMs + 420);
+                melodyTimers.push(doneTimer);
+            });
+
+            // ~25-second fireworks show engine
+            let fwParticles = [];
+            let fwAnimId = null;
+            let fwSpawnTimer = null;
+            let fwStopTimer = null;
+
+            function resizeFireworksCanvas() {
+                fireworksCanvas.width = window.innerWidth || 360;
+                fireworksCanvas.height = window.innerHeight || 640;
+            }
+
+            function spawnFireworkBurst() {
+                const w = fireworksCanvas.width;
+                const h = fireworksCanvas.height;
+                const cx = w * (0.14 + Math.random() * 0.72);
+                const cy = h * (0.1 + Math.random() * 0.36);
+                const palette = ["#fde047", "#38bdf8", "#fb7185", "#4ade80", "#c084fc", "#fb923c"];
+                const color = palette[Math.floor(Math.random() * palette.length)];
+
+                for (let i = 0; i < 38; i++) {
+                    const angle = (Math.PI * 2 * i) / 38 + (Math.random() - 0.5) * 0.2;
+                    const speed = 1.6 + Math.random() * 4.4;
+                    fwParticles.push({
+                        x: cx,
+                        y: cy,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        decay: 0.01 + Math.random() * 0.009,
+                        color: color,
+                        radius: 2.1 + Math.random() * 2.2
+                    });
+                }
+            }
+
+            function stepFireworks() {
+                fwCtx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+                for (let i = fwParticles.length - 1; i >= 0; i--) {
+                    const p = fwParticles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.04;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        fwParticles.splice(i, 1);
+                        continue;
+                    }
+
+                    fwCtx.save();
+                    fwCtx.globalAlpha = Math.max(0, p.alpha);
+                    fwCtx.beginPath();
+                    fwCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    fwCtx.fillStyle = p.color;
+                    fwCtx.fill();
+                    fwCtx.restore();
+                }
+
+                if (fwParticles.length > 0 || fwSpawnTimer !== null) {
+                    fwAnimId = requestAnimationFrame(stepFireworks);
+                } else {
+                    fireworksCanvas.classList.remove("active");
+                }
+            }
+
+            function launchExtendedFireworksShow(durationMs) {
+                resizeFireworksCanvas();
+                fireworksCanvas.classList.add("active");
+                spawnFireworkBurst();
+                spawnFireworkBurst();
+
+                if (fwSpawnTimer) clearInterval(fwSpawnTimer);
+                if (fwStopTimer) clearTimeout(fwStopTimer);
+
+                fwSpawnTimer = setInterval(spawnFireworkBurst, 520);
+
+                if (!fwAnimId) {
+                    fwAnimId = requestAnimationFrame(stepFireworks);
+                }
+
+                fwStopTimer = setTimeout(function () {
+                    if (fwSpawnTimer) {
+                        clearInterval(fwSpawnTimer);
+                        fwSpawnTimer = null;
+                    }
+                    setTimeout(function () {
+                        if (fwAnimId) {
+                            cancelAnimationFrame(fwAnimId);
+                            fwAnimId = null;
+                        }
+                        fwParticles = [];
+                        fwCtx.clearRect(0, 0, fireworksCanvas.width, fireworksCanvas.height);
+                        fireworksCanvas.classList.remove("active");
+                    }, 2200);
+                }, durationMs || 25000);
+            }
+
+            function triggerGrandFinale() {
+                stopMelody();
+                isFinaleActive = true;
+                treeSvg.classList.add("finale-mode");
+                renderStatusHeader();
+                launchExtendedFireworksShow(25000);
+                showToast("🎆 HAPPY NEW YEAR! Grand Finale from Greece, Italy & Romania!");
+
+                const seq = ornaments.length > 0
+                    ? ornaments.map(function (o) { return o.freq; })
+                    : HAPPY_NEW_YEAR_MELODY.map(function (m) { return m.freq; });
+
+                const nodes = Array.from(ornamentsLayer.querySelectorAll(".tree-ornament"));
+                seq.forEach(function (freq, i) {
+                    const t = setTimeout(function () {
+                        playMelodyNote(freq);
+                        if (nodes.length > 0) {
+                            const target = nodes[i % nodes.length];
+                            target.classList.add("playing-note");
+                            setTimeout(function () { target.classList.remove("playing-note"); }, 300);
+                        }
+                    }, i * 280);
+                    melodyTimers.push(t);
+                });
+
+                const endT = setTimeout(function () {
+                    isFinaleActive = false;
+                    treeSvg.classList.remove("finale-mode");
+                    renderStatusHeader();
+                }, 25200);
+                melodyTimers.push(endT);
+            }
+
+            finaleBtn.addEventListener("click", function () {
+                if (!areAllClassesComplete() && ornaments.length === 0) {
+                    showToast("🎆 Light ornaments first or complete all 7 levels for the Grand Finale!");
+                    return;
+                }
+                triggerGrandFinale();
+            });
+
+            /* =================================================================
+               13. RESET TREE (Protected by Coordinator PIN 2026)
+               ================================================================= */
+            resetBtn.addEventListener("click", function () {
+                if (ornaments.length === 0) {
+                    showToast("🎄 Tree is already at 0 ornaments.");
+                    return;
+                }
+                resetPinInput.value = "";
+                resetError.textContent = "";
+                resetModal.classList.add("open");
+                setTimeout(function () {
+                    resetPinInput.focus();
+                }, 60);
+            });
+
+            function closeResetModal() {
+                resetModal.classList.remove("open");
+                resetPinInput.blur();
+            }
+
+            resetCancelBtn.addEventListener("click", closeResetModal);
+
+            resetModal.addEventListener("click", function (ev) {
+                if (ev.target === resetModal) closeResetModal();
+            });
+
+            function confirmTreeReset() {
+                const pin = (resetPinInput.value || "").trim();
+                if (pin !== COORDINATOR_PIN) {
+                    resetError.textContent = "Invalid PIN. Enter 2026 to reset the tree.";
+                    resetPinInput.value = "";
+                    resetPinInput.focus();
+                    return;
+                }
+
+                stopMelody();
+                isFinaleActive = false;
+                treeSvg.classList.remove("finale-mode");
+                ornaments = [];
+                selectedWishIndexByClass = {};
+                activeClassId = CLASSES_CONFIG[0].id;
+                saveState();
+                renderOrnaments();
+                resetShared(pin);
+                closeResetModal();
+                showToast("✨ Tree reset to 0 ornaments. Ready from Level 1 (GR1A)!");
+            }
+
+            resetConfirmBtn.addEventListener("click", confirmTreeReset);
+
+            resetPinInput.addEventListener("keydown", function (ev) {
+                if (ev.key === "Enter") {
+                    ev.preventDefault();
+                    confirmTreeReset();
+                }
+            });
+
+            window.addEventListener("resize", resizeFireworksCanvas);
+
+            /* =================================================================
+               SHARED TREE (Google Sheet + Apps Script)
+               After deploying the Apps Script, paste its Web app URL (ends with /exec) here.
+               ================================================================= */
+            const SHARED_URL = 'https://script.google.com/macros/s/AKfycbwDJpstq_x6MGBiT7fsE6Xbf7J5e2tkebCtbq7q8JUDch6ebjjUEyu5366obooOOC2BNQ/exec';
+            const API = ((new URLSearchParams(location.search)).get("api") || SHARED_URL || "").trim();
+            const pendingPush = new Set();
+            let syncFirst = true, syncOk = null, syncBadge = null;
+
+            function renderSyncBadge() {
+                if (!API) return;
+                if (!syncBadge) {
+                    syncBadge = document.createElement("div");
+                    syncBadge.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:60;font:12px sans-serif;color:#fde68a;background:rgba(0,0,0,.55);padding:4px 10px;border-radius:12px;pointer-events:none";
+                    document.body.appendChild(syncBadge);
+                }
+                syncBadge.textContent = syncOk === null ? "Connecting to the shared tree…" : (syncOk ? "🌍 Shared with all classes" : "⚠️ Shared tree not reachable – ornaments stay on this device");
+            }
+
+            function apiCall(params) {
+                const u = API + (API.indexOf("?") >= 0 ? "&" : "?") + new URLSearchParams(params).toString();
+                return fetch(u, { method: "GET", redirect: "follow" }).then(function (r) {
+                    if (!r.ok) throw new Error("http " + r.status);
+                    return r.json();
+                });
+            }
+
+            function pushOrnament(o) {
+                if (!API) return;
+                pendingPush.add(o.id);
+                apiCall({
+                    action: "tree_add", id: o.id, classId: o.classId, level: o.level, wishText: o.wishText,
+                    note: o.note, freq: o.freq, slotIndex: o.slotIndex, x: o.x, y: o.y
+                }).then(function (d) {
+                    if (d && d.ok) { pendingPush.delete(o.id); syncOk = true; }
+                    else if (d && d.error === "full") { pendingPush.delete(o.id); syncOk = true; }
+                    else { syncOk = false; }
+                    renderSyncBadge();
+                }).catch(function () { syncOk = false; renderSyncBadge(); });
+            }
+
+            function resetShared(pin) {
+                if (!API) return;
+                apiCall({ action: "tree_reset", pin: pin }).then(function (d) {
+                    syncOk = !!(d && d.ok);
+                    if (!syncOk) showToast("Could not reset the shared tree (check the PIN in the Apps Script).");
+                    renderSyncBadge();
+                }).catch(function () { syncOk = false; renderSyncBadge(); });
+            }
+
+            function validOrnament(o) {
+                return o && typeof o.id === "string" && o.id && typeof o.x === "number" && typeof o.y === "number" &&
+                    CLASSES_CONFIG.some(function (c) { return c.id === o.classId; });
+            }
+
+            function pullTree() {
+                if (!API) return;
+                apiCall({ action: "tree_list" }).then(function (d) {
+                    if (!d || !d.ok || !Array.isArray(d.ornaments)) throw new Error("bad reply");
+                    const fromServer = d.ornaments.map(function (o) {
+                        return {
+                            id: String(o.id), classId: String(o.classId), level: Number(o.level) || getClassById(String(o.classId)).level,
+                            wishText: String(o.wishText || ""), note: String(o.note || ""), freq: Number(o.freq) || 523.25,
+                            slotIndex: Number(o.slotIndex) || 0, x: Number(o.x), y: Number(o.y)
+                        };
+                    }).filter(function (o) { return validOrnament(o) && isFinite(o.x) && isFinite(o.y); });
+                    const serverIds = new Set(fromServer.map(function (o) { return o.id; }));
+                    const keepLocal = ornaments.filter(function (o) { return !serverIds.has(o.id) && pendingPush.has(o.id); });
+                    keepLocal.forEach(pushOrnament);                 // retry anything that never reached the sheet
+                    const next = fromServer.concat(keepLocal);
+                    const before = new Set(ornaments.map(function (o) { return o.id; }));
+                    const added = next.filter(function (o) { return !before.has(o.id); });
+                    const changed = added.length > 0 || next.length !== ornaments.length;
+                    syncOk = true; renderSyncBadge();
+                    if (changed) {
+                        ornaments = next;
+                        saveState();
+                        renderOrnaments();
+                        if (!syncFirst && added.length) {
+                            const last = added[added.length - 1];
+                            playMelodyNote(last.freq);
+                            showToast("🎶 A new ornament was lit by " + getClassById(last.classId).code + "!");
+                        }
+                    }
+                    syncFirst = false;
+                }).catch(function () { syncOk = false; syncFirst = false; renderSyncBadge(); });
+            }
+
+            /* =================================================================
+               14. INITIAL RENDER ON LOAD
+               ================================================================= */
+            loadSavedState();
+            renderOrnaments();
+            if (API) {
+                renderSyncBadge();
+                pullTree();
+                setInterval(pullTree, 20000);
+                document.addEventListener("visibilitychange", function () { if (!document.hidden) pullTree(); });
+            }
+        })();
+    </script>
+</body>
+</html>
