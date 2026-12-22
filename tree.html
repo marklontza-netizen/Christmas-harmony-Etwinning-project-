@@ -829,7 +829,7 @@
     <div id="unlock-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="unlock-modal-title">
         <div class="modal-card">
             <h2 id="unlock-modal-title">Unlock Class Level Code</h2>
-            <p>Choose your class level and enter its code (or enter Coordinator PIN <strong>2026</strong> to unlock all 7 levels).</p>
+            <p>Choose your class level and enter its code (or enter Coordinator PIN <strong>2026</strong> to unlock all 4 levels).</p>
 
             <select id="unlock-class-select" class="modal-select" aria-label="Select participating class"></select>
 
@@ -903,11 +903,11 @@
             <div class="header-main-row">
                 <div class="app-title-block">
                     <h1>Our Shared Musical Tree</h1>
-                    <p>eTwinning TwinSpace • 7 Levels • 18 Ornaments Per Class (126 Total)</p>
+                    <p>eTwinning TwinSpace • 4 Levels • 18 Ornaments Per School (72 Total)</p>
                 </div>
 
                 <div class="header-controls">
-                    <div id="total-ornaments-chip" class="stat-chip">✨ 0 / 126</div>
+                    <div id="total-ornaments-chip" class="stat-chip">✨ 0 / 72</div>
                     <button type="button" id="play-melody-btn" class="btn-action-melody">▶ Play Our Melody</button>
                     <button type="button" id="finale-btn" class="btn-action-finale">🎆 Grand Finale</button>
                     <button type="button" id="reset-btn" class="btn-action-reset">Reset</button>
@@ -915,14 +915,14 @@
             </div>
 
             <!-- 7 Class Level Pills -->
-            <div id="relay-strip" class="relay-strip" aria-label="7 class tree levels"></div>
+            <div id="relay-strip" class="relay-strip" aria-label="4 school tree levels"></div>
         </header>
 
         <!-- Active Class Level & Code Bar -->
         <section class="class-access-bar" aria-label="Active class level controls">
             <div class="class-summary">
-                <span id="active-level-badge" class="level-badge">Level 1 / 7</span>
-                <span id="active-class-title"><strong>Greece — School 1 · Class A</strong></span>
+                <span id="active-level-badge" class="level-badge">Level 1 / 4</span>
+                <span id="active-class-title"><strong>Greece — 1st Primary School, Limena Chersonisou · 3 classes</strong></span>
                 <span id="active-class-progress" class="stat-chip">0 / 18</span>
                 <span id="active-lock-status" class="lock-tag locked">🔒 Locked</span>
             </div>
@@ -937,7 +937,7 @@
             <div id="status-toast" class="status-toast" role="status"></div>
 
             <div id="tree-frame" class="tree-frame">
-                <svg id="tree-svg" class="tree-svg" viewBox="0 0 440 520" xmlns="http://www.w3.org/2000/svg" aria-label="7-Level Shared Musical Tree">
+                <svg id="tree-svg" class="tree-svg" viewBox="0 0 440 520" xmlns="http://www.w3.org/2000/svg" aria-label="4-Level Shared Musical Tree">
                     <defs>
                         <linearGradient id="foliageTier1" x1="0%" y1="0%" x2="100%" y2="100%">
                             <stop offset="0%" stop-color="#16a34a" />
@@ -977,13 +977,10 @@
 
                     <!-- 7 Base Lanterns for the 7 Classes -->
                     <g id="base-lanterns">
-                        <circle class="base-lantern" data-lantern="GR1A" cx="142" cy="487" r="4.5" fill="#fde047" />
-                        <circle class="base-lantern" data-lantern="GR1B" cx="168" cy="487" r="4.5" fill="#fb7185" />
-                        <circle class="base-lantern" data-lantern="GR2A" cx="194" cy="487" r="4.5" fill="#38bdf8" />
-                        <circle class="base-lantern" data-lantern="GR2B" cx="220" cy="487" r="4.5" fill="#7dd3fc" />
-                        <circle class="base-lantern" data-lantern="IT01" cx="246" cy="487" r="4.5" fill="#4ade80" />
-                        <circle class="base-lantern" data-lantern="IT02" cx="272" cy="487" r="4.5" fill="#fb923c" />
-                        <circle class="base-lantern" data-lantern="RO01" cx="298" cy="487" r="4.5" fill="#c084fc" />
+                        <circle class="base-lantern" data-lantern="LIMENA" cx="168" cy="487" r="4.5" fill="#fde047" />
+                        <circle class="base-lantern" data-lantern="GERAKAS" cx="205" cy="487" r="4.5" fill="#38bdf8" />
+                        <circle class="base-lantern" data-lantern="TRANI" cx="242" cy="487" r="4.5" fill="#4ade80" />
+                        <circle class="base-lantern" data-lantern="SUCEAVA" cx="279" cy="487" r="4.5" fill="#c084fc" />
                     </g>
 
                     <!-- Wide Multi-Tier Pine Boughs (tappable) -->
@@ -995,13 +992,10 @@
 
                     <!-- 7 Horizontal Level Guidelines (Level 1 top -> Level 7 bottom) -->
                     <g id="level-guides">
-                        <line class="level-guide-line" data-level-idx="0" x1="168" y1="118" x2="272" y2="118" />
-                        <line class="level-guide-line" data-level-idx="1" x1="142" y1="165" x2="298" y2="165" />
-                        <line class="level-guide-line" data-level-idx="2" x1="118" y1="215" x2="322" y2="215" />
-                        <line class="level-guide-line" data-level-idx="3" x1="94" y1="265" x2="346" y2="265" />
-                        <line class="level-guide-line" data-level-idx="4" x1="74" y1="315" x2="366" y2="315" />
-                        <line class="level-guide-line" data-level-idx="5" x1="54" y1="365" x2="386" y2="365" />
-                        <line class="level-guide-line" data-level-idx="6" x1="36" y1="415" x2="404" y2="415" />
+                        <line class="level-guide-line" data-level-idx="0" x1="167" y1="156" x2="273" y2="156" />
+                        <line class="level-guide-line" data-level-idx="1" x1="143" y1="244" x2="297" y2="244" />
+                        <line class="level-guide-line" data-level-idx="2" x1="88" y1="328" x2="352" y2="328" />
+                        <line class="level-guide-line" data-level-idx="3" x1="70" y1="411" x2="370" y2="411" />
                     </g>
 
                     <!-- Golden Star at Crown -->
@@ -1018,7 +1012,7 @@
                 <!-- Empty tree prompt -->
                 <div id="empty-tree-card" class="empty-tree-card">
                     🎄 <strong>0 Ornaments Lit</strong><br>
-                    Unlock Level 1 (<strong>GR1A</strong>) and light 18 musical wish notes from <em>Happy New Year</em>!
+                    Unlock Level 1 (<strong>LIMENA</strong>) and light 18 musical wish notes from <em>Happy New Year</em>!
                 </div>
 
                 <!-- Placed ornaments layer -->
@@ -1079,7 +1073,7 @@
 
             const ORNAMENTS_PER_CLASS = 18;
             const COORDINATOR_PIN = "2026";
-            const STORAGE_KEY = "shared_musical_tree_7levels_v4";
+            const STORAGE_KEY = "shared_musical_tree_4levels_v5";
 
             /* =================================================================
                2. 7 PARTICIPATING CLASSES IN 7 DEDICATED TREE LEVELS (NO TURKEY)
@@ -1087,14 +1081,14 @@
                ================================================================= */
             const CLASSES_CONFIG = [
                 {
-                    id: "GR1A",
+                    id: "LIMENA",
                     level: 1,
-                    yPercent: 21.5,
-                    halfWidthPercent: 11.5,
+                    yPercent: 30,
+                    halfWidthPercent: 12,
                     country: "Greece",
-                    school: "School 1",
-                    className: "Class A",
-                    code: "GR1A",
+                    school: "1st Primary School, Limena Chersonisou",
+                    className: "3 classes",
+                    code: "LIMENA",
                     icon: "🔔",
                     bg: "radial-gradient(circle at 35% 35%, #fef08a, #d97706)",
                     glow: "rgba(251, 191, 36, 0.92)",
@@ -1109,36 +1103,14 @@
                     ]
                 },
                 {
-                    id: "GR1B",
+                    id: "GERAKAS",
                     level: 2,
-                    yPercent: 30.5,
+                    yPercent: 47,
                     halfWidthPercent: 17.5,
                     country: "Greece",
-                    school: "School 1",
-                    className: "Class B",
-                    code: "GR1B",
-                    icon: "❤️",
-                    bg: "radial-gradient(circle at 35% 35%, #fecdd3, #e11d48)",
-                    glow: "rgba(251, 113, 133, 0.92)",
-                    letterBg: "rgba(225, 29, 72, 0.45)",
-                    wishes: [
-                        "Love That Unites Us", "Warmth in Winter", "Caring Classmates",
-                        "Big Open Hearts", "Joyful Memories", "Trust & Respect",
-                        "Smiling Faces", "Together We Shine", "Kind Words Always",
-                        "Endless Friendship", "Cozy Winter Nights", "Bright New Beginnings",
-                        "Peaceful Days", "Shared Stories", "Cheerful Songs",
-                        "Loyal Companions", "Radiant Hope", "A Year Full of Love"
-                    ]
-                },
-                {
-                    id: "GR2A",
-                    level: 3,
-                    yPercent: 39.5,
-                    halfWidthPercent: 23.0,
-                    country: "Greece",
-                    school: "School 2",
-                    className: "Class A",
-                    code: "GR2A",
+                    school: "8th Primary School, Gerakas",
+                    className: "2 classes",
+                    code: "GERAKAS",
                     icon: "⭐",
                     bg: "radial-gradient(circle at 35% 35%, #bae6fd, #0284c7)",
                     glow: "rgba(56, 189, 248, 0.92)",
@@ -1153,36 +1125,14 @@
                     ]
                 },
                 {
-                    id: "GR2B",
-                    level: 4,
-                    yPercent: 48.5,
-                    halfWidthPercent: 28.5,
-                    country: "Greece",
-                    school: "School 2",
-                    className: "Class B",
-                    code: "GR2B",
-                    icon: "🕊️",
-                    bg: "radial-gradient(circle at 35% 35%, #e0f2fe, #0ea5e9)",
-                    glow: "rgba(125, 211, 252, 0.92)",
-                    letterBg: "rgba(14, 165, 233, 0.45)",
-                    wishes: [
-                        "Wings of Peace", "Calm & Kindness", "Harmony for All",
-                        "Gentle Goodwill", "Bridge of Friendship", "Quiet Joy",
-                        "Hope on the Horizon", "Understanding Hearts", "Unity in Diversity",
-                        "Soft Winter Breeze", "New Year Serenity", "Caring Communities",
-                        "Brighter Days Ahead", "Shared Melodies", "Grace & Gratitude",
-                        "Open Arms", "Lasting Peace", "Happy New Year Peace"
-                    ]
-                },
-                {
-                    id: "IT01",
-                    level: 5,
-                    yPercent: 57.5,
-                    halfWidthPercent: 33.5,
+                    id: "TRANI",
+                    level: 3,
+                    yPercent: 63,
+                    halfWidthPercent: 30,
                     country: "Italy",
-                    school: "School 1",
-                    className: "Class 1",
-                    code: "IT01",
+                    school: "Scuola primaria Petronelli, Trani",
+                    className: "3 classes",
+                    code: "TRANI",
                     icon: "🌿",
                     bg: "radial-gradient(circle at 35% 35%, #bbf7d0, #16a34a)",
                     glow: "rgba(74, 222, 128, 0.92)",
@@ -1197,36 +1147,14 @@
                     ]
                 },
                 {
-                    id: "IT02",
-                    level: 6,
-                    yPercent: 66.5,
-                    halfWidthPercent: 38.5,
-                    country: "Italy",
-                    school: "School 2",
-                    className: "Class 2",
-                    code: "IT02",
-                    icon: "🕯️",
-                    bg: "radial-gradient(circle at 35% 35%, #fed7aa, #ea580c)",
-                    glow: "rgba(251, 146, 60, 0.92)",
-                    letterBg: "rgba(234, 88, 12, 0.45)",
-                    wishes: [
-                        "Warm Candlelight", "Cozy Festive Glow", "Shared Hearth & Joy",
-                        "Light in the Dark", "Friendship & Warmth", "Hopeful Flame",
-                        "Peaceful Wishes", "Celebration Together", "Golden Glow",
-                        "Kind Hearts", "Storybook Winter", "Melodic Harmony",
-                        "Bright New Year", "Welcoming Spirit", "Laughter & Light",
-                        "Together Across Miles", "Glowing Future", "Joyful New Year"
-                    ]
-                },
-                {
-                    id: "RO01",
-                    level: 7,
-                    yPercent: 75.5,
-                    halfWidthPercent: 43.0,
+                    id: "SUCEAVA",
+                    level: 4,
+                    yPercent: 79,
+                    halfWidthPercent: 34,
                     country: "Romania",
-                    school: "School 1",
-                    className: "Class 1",
-                    code: "RO01",
+                    school: "Filadelfia Theoretical High School, Suceava",
+                    className: "3 classes",
+                    code: "SUCEAVA",
                     icon: "✨",
                     bg: "radial-gradient(circle at 35% 35%, #e9d5ff, #9333ea)",
                     glow: "rgba(192, 132, 252, 0.92)",
@@ -1246,20 +1174,20 @@
                3. "HAPPY NEW YEAR" LETTERS CONTRIBUTED BY EACH OF THE 7 CLASSES
                ================================================================= */
             const HAPPY_NEW_YEAR_TILES = [
-                { char: "H", classId: "GR1A", isSpace: false },
-                { char: "A", classId: "GR1A", isSpace: false },
-                { char: "P", classId: "GR1B", isSpace: false },
-                { char: "P", classId: "GR1B", isSpace: false },
-                { char: "Y", classId: "GR2A", isSpace: false },
+                { char: "H", classId: "LIMENA", isSpace: false },
+                { char: "A", classId: "LIMENA", isSpace: false },
+                { char: "P", classId: "LIMENA", isSpace: false },
+                { char: "P", classId: "GERAKAS", isSpace: false },
+                { char: "Y", classId: "GERAKAS", isSpace: false },
                 { char: "", classId: null, isSpace: true },
-                { char: "N", classId: "GR2B", isSpace: false },
-                { char: "E", classId: "GR2B", isSpace: false },
-                { char: "W", classId: "IT01", isSpace: false },
+                { char: "N", classId: "GERAKAS", isSpace: false },
+                { char: "E", classId: "TRANI", isSpace: false },
+                { char: "W", classId: "TRANI", isSpace: false },
                 { char: "", classId: null, isSpace: true },
-                { char: "Y", classId: "IT02", isSpace: false },
-                { char: "E", classId: "IT02", isSpace: false },
-                { char: "A", classId: "RO01", isSpace: false },
-                { char: "R", classId: "RO01", isSpace: false }
+                { char: "Y", classId: "TRANI", isSpace: false },
+                { char: "E", classId: "SUCEAVA", isSpace: false },
+                { char: "A", classId: "SUCEAVA", isSpace: false },
+                { char: "R", classId: "SUCEAVA", isSpace: false }
             ];
 
             /* =================================================================
@@ -1810,9 +1738,9 @@
                     handoverModal.classList.add("open");
                 } else {
                     pendingNextClassId = null;
-                    handoverTitle.textContent = "🎆 All 7 Levels Complete!";
-                    handoverDesc.textContent = "All 7 class levels from Greece, Italy, and Romania have reached 18/18 musical wish ornaments!";
-                    handoverCodeBox.innerHTML = `HAPPY NEW YEAR<strong>${ornaments.length} / 126 Notes</strong>`;
+                    handoverTitle.textContent = "🎆 All 4 Levels Complete!";
+                    handoverDesc.textContent = "All 4 school levels from Greece, Italy, and Romania have reached 18/18 musical wish ornaments!";
+                    handoverCodeBox.innerHTML = `HAPPY NEW YEAR<strong>${ornaments.length} / 72 Notes</strong>`;
                     handoverNextBtn.textContent = "🎆 Launch Finale";
                     handoverModal.classList.add("open");
                 }
@@ -1897,7 +1825,7 @@
                     renderRelayStrip();
                     renderOrnaments();
                     closeUnlockModal();
-                    showToast("👑 Coordinator PIN 2026 unlocked all 7 levels!");
+                    showToast("👑 Coordinator PIN 2026 unlocked all 4 levels!");
                     return;
                 }
 
@@ -2112,7 +2040,7 @@
 
             finaleBtn.addEventListener("click", function () {
                 if (!areAllClassesComplete() && ornaments.length === 0) {
-                    showToast("🎆 Light ornaments first or complete all 7 levels for the Grand Finale!");
+                    showToast("🎆 Light ornaments first or complete all 4 levels for the Grand Finale!");
                     return;
                 }
                 triggerGrandFinale();
@@ -2164,7 +2092,7 @@
                 renderOrnaments();
                 resetShared(pin);
                 closeResetModal();
-                showToast("✨ Tree reset to 0 ornaments. Ready from Level 1 (GR1A)!");
+                showToast("✨ Tree reset to 0 ornaments. Ready from Level 1 (LIMENA)!");
             }
 
             resetConfirmBtn.addEventListener("click", confirmTreeReset);
