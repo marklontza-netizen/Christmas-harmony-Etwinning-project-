@@ -412,7 +412,7 @@ const COUNTRIES=['gr','it','ro'];
 const LEGACY=[['gr','Limenas Chersonisou 1'],['gr','Limenas Chersonisou 2'],['gr','Gerakas 1'],['gr','Gerakas 2'],['it','Italy 1'],['it','Italy 2'],['ro','Romania 1'],['gr','Limenas Chersonisou 3']];
 const ANCH={gr:P(22.5,39.4),it:P(12.0,42.5),ro:P(25.0,45.9)};
 const CLBL={gr:P(21.6,40.3),it:P(10.6,43.9),ro:P(24.4,47.3)};
-const KNOWN=[{re:/chersonis|χερσον/i,c:'gr',lon:25.4,lat:35.32,r:24},{re:/gerakas|γερακ/i,c:'gr',lon:24.0,lat:38.0,r:18}];
+const KNOWN=[{re:/chersonis|χερσον/i,c:'gr',lon:25.4,lat:35.32,r:24},{re:/gerakas|γερακ/i,c:'gr',lon:24.0,lat:38.0,r:18},{re:/trani|petronelli|^italy\b|italia/i,c:'it',lon:16.42,lat:41.28,r:9},{re:/suceava|filadelfia|^romania\b|rom[aâ]nia/i,c:'ro',lon:26.26,lat:47.65,r:14}];
 const NODE_COLS=['#ffd166','#ffb347','#ffe9a8','#ff9f6b','#fff0c2','#ffc2a0','#ffe08a','#ffd9a0'];
 const NODES=new Map();
 const normName=t=>String(t||'').toLowerCase().replace(/\s+/g,' ').trim();
